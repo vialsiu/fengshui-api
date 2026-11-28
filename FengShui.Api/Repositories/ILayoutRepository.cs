@@ -21,4 +21,10 @@ public interface ILayoutRepository : IRepository<Layout>
     /// <param name="id">layout id</param>
     /// <returns>the layout, or null if there isn't one</returns>
     Task<Layout?> GetWithPlacementsAsync(int id);
+    /// <summary>
+    ///--- saves a changed layout and swaps all its pieces for new ones
+    /// </summary>
+    /// <param name="layout">the layout, already changed and tracked</param>
+    /// <param name="placements">the new pieces</param>
+    Task ReplacePlacementsAsync(Layout layout, List<Placement> placements);
 }
