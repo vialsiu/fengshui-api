@@ -20,4 +20,12 @@ public class EfRoomRepository(FengShuiContext context)
             : Set.Where(r => r.PlayerId == null || r.PlayerId == playerId);
         return await query.OrderBy(r => r.Id).ToListAsync();
     }
+    /// <inheritdoc />
+    public async Task<(bool HasRequests, bool HasLayouts)> GetUsageAsync(int id)
+    {
+        //----AnyAsync stops at the first match, it doesn't load the rows
+        var hasRequests = await Context.Requests.AnyAsync(r => r.RoomId == id);
+        var hasLayouts = await Context.Layouts.AnyAsync(l => l.RoomId == id);
+        return (hasRequests, hasLayouts);
+    }
 }
