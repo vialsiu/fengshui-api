@@ -15,4 +15,10 @@ public interface IRoomRepository : IRepository<Room>
     /// <param name="mineOnly">true for only the rooms they made</param>
     /// <returns>the rooms</returns>
     Task<List<Room>> GetVisibleToAsync(int playerId, bool mineOnly);
+    /// <summary>
+    ///--- whether any client requests or saved layouts use this room
+    /// </summary>
+    /// <param name="id">room id</param>
+    /// <returns>two answers at once, as a tuple</returns>
+    Task<(bool HasRequests, bool HasLayouts)> GetUsageAsync(int id);
 }
