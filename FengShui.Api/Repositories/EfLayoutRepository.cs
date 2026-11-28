@@ -33,4 +33,23 @@ public class EfLayoutRepository(FengShuiContext context)
             .ThenInclude(p => p.FurnitureType)
             .FirstOrDefaultAsync(l => l.Id == id);
     }
+    /// <inheritdoc />
+    public async Task ReplacePlacementsAsync(Layout layout, List<Placement> placements)
+    {
+        //----same idea as a request's inventory, the old pieces go and the new ones come in, all or nothing
+        //------ref https://learn.microsoft.com/en-us/ef/core/saving/transactions
+        await using var transaction = await Context.Database.BeginTransactionAsync();
+
+        await Context.Placements
+            .Where(p => p.LayoutId == layout.Id)
+            .ExecuteDeleteAsync();
+
+        foreach (var placement in placements)
+            placement.LayoutId = layout.Id;
+        Context.Placements.AddRange(placements);
+
+        //---the layout is tracked, so its new name and time save too
+        await Context.SaveChangesAsync();
+        await transaction.CommitAsync();
+    }
 }
