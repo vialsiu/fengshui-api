@@ -1,31 +1,48 @@
 ﻿//-----saving, checking and reporting on layouts, the heart of the game
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using FengShui.Api.Auth;
 using FengShui.Api.DTOs;
+using FengShui.Api.Mapping;
+using FengShui.Api.Models;
+using FengShui.Api.Repositories;
+using FengShui.Api.Services;
 
 namespace FengShui.Api.Controllers
 {
     /// <summary>
     /// saving, checking, qi flow and reports for layouts
     /// </summary>
+    /// <param name="layouts">where layouts are stored</param>
+    /// <param name="placementService">checks and builds the pieces</param>
     [Route("api/[controller]")]
     [ApiController]
-    public class LayoutController : ControllerBase
+    [Authorize]
+    public class LayoutController(ILayoutRepository layouts, IPlacementService placementService) : ControllerBase
     {
+        //----names longer than this won't fit in the saved layouts list
+        private const int MaxNameLength = 40;
+
         /// <summary>
         /// see every layout you've saved
         /// </summary>
-        /// <returns>your layouts</returns>
+        /// <returns>your layouts, newest first</returns>
         /// <response code="200">the list, can be empty</response>
         /// <response code="401">no api key sent</response>
         [HttpGet]
-        public ActionResult<IEnumerable<LayoutDTO>> GetLayouts()
+        public async Task<ActionResult<IEnumerable<LayoutDTO>>> GetLayouts()
         {
-            //---only the design for now, filled in on feature/layouts
-            return StatusCode(501);
+            //---the admin doesn't save layouts, so they just get an empty list
+            var playerId = User.GetPlayerId();
+            if (playerId == null)
+                return new List<LayoutDTO>();
+
+            var mine = await layouts.GetForPlayerAsync(playerId.Value);
+            return mine.Select(l => l.ToDto()).ToList();
         }
 
         /// <summary>
-        /// see one of your saved layouts
+        /// see one layout, your own or one of the game's starting layouts
         /// </summary>
         /// <param name="id">layout id</param>
         /// <returns>the layout with every piece</returns>
@@ -34,10 +51,17 @@ namespace FengShui.Api.Controllers
         /// <response code="403">it's someone else's layout</response>
         /// <response code="404">no layout with that id</response>
         [HttpGet("{id}")]
-        public ActionResult<LayoutDTO> GetLayout(int id)
+        public async Task<ActionResult<LayoutDTO>> GetLayout(int id)
         {
-            //------only the design for now, filled in on feature/layouts
-            return StatusCode(501);
+            var found = await layouts.GetWithPlacementsAsync(id);
+            if (found == null)
+                return NotFound();
+
+            //------start and example layouts belong to the game, everyone can see them
+            if (found.PlayerId != null && !User.IsAdmin() && found.PlayerId != User.GetPlayerId())
+                return Forbid();
+
+            return found.ToDto();
         }
 
         /// <summary>
@@ -46,14 +70,36 @@ namespace FengShui.Api.Controllers
         /// <param name="layout">the room, the request if there is one, and every piece</param>
         /// <returns>the saved layout</returns>
         /// <response code="201">saved against your player</response>
-        /// <response code="400">two pieces overlap, a piece is outside the room, a furniture code doesn't exist, or there's more of a piece than the client owns</response>
+        /// <response code="400">no name, two pieces overlap, a piece is outside the room, a furniture code doesn't exist, or there's more of a piece than the client owns</response>
         /// <response code="401">no api key sent</response>
+        /// <response code="403">the admin key can't save layouts, only players can</response>
         /// <response code="404">the room or request doesn't exist</response>
         [HttpPost]
-        public ActionResult<LayoutDTO> PostLayout(LayoutCreateDTO layout)
+        [Authorize(Roles = ApiKeyDefaults.PlayerRole)]
+        public async Task<ActionResult<LayoutDTO>> PostLayout(LayoutCreateDTO layout)
         {
-            //----only the design for now, filled in on feature/layouts
-            return StatusCode(501);
+            var nameError = CheckName(layout.Name);
+            if (nameError != null)
+                return BadRequest(nameError);
+
+            var playerId = User.GetPlayerId();
+            var built = await placementService.BuildAsync(layout.RoomId, layout.RequestId, layout.Placements, playerId, false);
+            if (!built.Ok)
+                return built.NotFound ? NotFound(built.Error) : BadRequest(built.Error);
+
+            var made = new Layout
+            {
+                Kind = LayoutKind.Player,
+                Name = layout.Name!.Trim(),
+                RoomId = layout.RoomId,
+                RequestId = layout.RequestId,
+                PlayerId = playerId,
+                UpdatedAt = DateTime.UtcNow,
+                Placements = built.Placements
+            };
+            await layouts.AddAsync(made);
+
+            return CreatedAtAction(nameof(GetLayout), new { id = made.Id }, made.ToDto());
         }
 
         /// <summary>
@@ -62,15 +108,36 @@ namespace FengShui.Api.Controllers
         /// <param name="id">layout id</param>
         /// <param name="layout">the new name and pieces</param>
         /// <response code="204">changed</response>
-        /// <response code="400">two pieces overlap, a piece is outside the room, a furniture code doesn't exist, or there's more of a piece than the client owns</response>
+        /// <response code="400">no name, two pieces overlap, a piece is outside the room, a furniture code doesn't exist, or there's more of a piece than the client owns</response>
         /// <response code="401">no api key sent</response>
-        /// <response code="403">it's someone else's layout</response>
+        /// <response code="403">it's someone else's layout, or one of the game's</response>
         /// <response code="404">no layout with that id</response>
         [HttpPut("{id}")]
-        public IActionResult PutLayout(int id, LayoutUpdateDTO layout)
+        public async Task<IActionResult> PutLayout(int id, LayoutUpdateDTO layout)
         {
-            //--------only the design for now, filled in on feature/layouts
-            return StatusCode(501);
+            var nameError = CheckName(layout.Name);
+            if (nameError != null)
+                return BadRequest(nameError);
+
+            //---plain load, the pieces get replaced so the old ones shouldn't be tracked
+            var existing = await layouts.GetByIdAsync(id);
+            if (existing == null)
+                return NotFound();
+
+            var playerId = User.GetPlayerId();
+            if (existing.PlayerId == null || existing.PlayerId != playerId)
+                return Forbid();
+
+            //------the room and request stay the same, only the pieces and name change
+            var built = await placementService.BuildAsync(existing.RoomId, existing.RequestId, layout.Placements, playerId, false);
+            if (!built.Ok)
+                return BadRequest(built.Error);
+
+            existing.Name = layout.Name!.Trim();
+            existing.UpdatedAt = DateTime.UtcNow;
+            await layouts.ReplacePlacementsAsync(existing, built.Placements);
+
+            return NoContent();
         }
 
         /// <summary>
@@ -79,13 +146,21 @@ namespace FengShui.Api.Controllers
         /// <param name="id">layout id</param>
         /// <response code="204">deleted</response>
         /// <response code="401">no api key sent</response>
-        /// <response code="403">it's someone else's layout</response>
+        /// <response code="403">it's someone else's layout, or one of the game's</response>
         /// <response code="404">no layout with that id</response>
         [HttpDelete("{id}")]
-        public IActionResult DeleteLayout(int id)
+        public async Task<IActionResult> DeleteLayout(int id)
         {
-            //---only the design for now, filled in on feature/layouts
-            return StatusCode(501);
+            var existing = await layouts.GetByIdAsync(id);
+            if (existing == null)
+                return NotFound();
+
+            if (existing.PlayerId == null || existing.PlayerId != User.GetPlayerId())
+                return Forbid();
+
+            //--------the pieces cascade with the layout
+            await layouts.DeleteAsync(existing);
+            return NoContent();
         }
 
         /// <summary>
@@ -134,6 +209,16 @@ namespace FengShui.Api.Controllers
         {
             //-------only the design for now, filled in on feature/reports
             return StatusCode(501);
+        }
+
+        //---every saved layout needs a name so it shows up nicely in your list
+        private static string? CheckName(string? name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return "the layout needs a name";
+            if (name.Trim().Length > MaxNameLength)
+                return $"the name can be at most {MaxNameLength} characters";
+            return null;
         }
     }
 }
