@@ -3,6 +3,7 @@ using FengShui.Api.Data;
 using FengShui.Api.Repositories;
 using Microsoft.AspNetCore.Authentication;
 using Scalar.AspNetCore;
+using FengShui.Api.Services;
 
 namespace FengShui.Api;
 
@@ -38,7 +39,8 @@ public class Program
         builder.Services.AddScoped<IRequestRepository, EfRequestRepository>();
         builder.Services.AddScoped<ILayoutRepository, EfLayoutRepository>();
         builder.Services.AddScoped<IPlayerRepository, EfPlayerRepository>();
-
+        //------the placement service is shared by saving, checking and qi flow
+        builder.Services.AddScoped<IPlacementService, PlacementService>();
         //--------api key login, the handler reads the X-Api-Key header on every request
         builder.Services.AddAuthentication(ApiKeyDefaults.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyDefaults.SchemeName, null);
