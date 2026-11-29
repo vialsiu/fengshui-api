@@ -23,10 +23,10 @@ namespace FengShui.Api.Controllers
         /// <summary>
         /// sign up as a new player and get an api key back
         /// </summary>
-        /// <param name="player">name, and optionally birth year and kua formula</param>
+        /// <param name="player">the name you go by</param>
         /// <returns>the new player with their api key</returns>
         /// <response code="201">player made, the api key is only shown this once</response>
-        /// <response code="400">the name is empty, or the birth year or kua formula isn't valid</response>
+        /// <response code="400">the name is empty or too long</response>
         [HttpPost]
         [AllowAnonymous]
         public async Task<ActionResult<PlayerDTO>> PostPlayer(PlayerCreateDTO player)
@@ -37,23 +37,9 @@ namespace FengShui.Api.Controllers
             if (name.Length > MaxNameLength)
                 return BadRequest($"the name can be at most {MaxNameLength} characters");
 
-            if (player.BirthYear is int year && (year < 1900 || year > DateTime.UtcNow.Year))
-                return BadRequest($"the birth year has to be between 1900 and {DateTime.UtcNow.Year}");
-
-            KuaFormula? formula = null;
-            if (!string.IsNullOrWhiteSpace(player.KuaFormula))
-            {
-                //----EnumText only takes the real names, so "1" can't sneak in as male
-                if (!EnumText.TryParse<KuaFormula>(player.KuaFormula, out var parsed))
-                    return BadRequest($"the kua formula has to be one of: {EnumText.Options<KuaFormula>()}");
-                formula = parsed;
-            }
-
             var saved = await players.AddAsync(new Player
             {
                 Name = name,
-                BirthYear = player.BirthYear,
-                KuaFormula = formula,
                 ApiKey = ApiKeyGenerator.NewKey()
             });
 

@@ -10,10 +10,6 @@ public class Player
     public int Id { get; set; }
     /// <summary>the name they go by</summary>
     public string Name { get; set; } = string.Empty;
-    /// <summary>birth year if they gave one, for their kua number</summary>
-    public int? BirthYear { get; set; }
-    /// <summary>female or male if they gave one</summary>
-    public KuaFormula? KuaFormula { get; set; }
     /// <summary>the key they send in the X-Api-Key header</summary>
     public string ApiKey { get; set; } = string.Empty;
 

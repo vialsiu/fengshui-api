@@ -12,7 +12,7 @@ public class RuleCreateDTO
     public string? Title { get; set; }
     /// <summary>the why behind it</summary>
     public string? Why { get; set; }
-    /// <summary>room, general or personal</summary>
+    /// <summary>room or general</summary>
     public string? Category { get; set; }
     /// <summary>suggestion or tip</summary>
     public string? Severity { get; set; }

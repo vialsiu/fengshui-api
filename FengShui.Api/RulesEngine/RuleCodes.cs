@@ -39,13 +39,7 @@ public static class RuleCodes
     public const string NoStuckCorners = "no_stuck_corners";
     /// <summary>a plant in the wealth area</summary>
     public const string PlantWealth = "plant_wealth";
-
-    //------depends on the client's kua number
-    /// <summary>head points a good direction</summary>
-    public const string KuaBed = "kua_bed";
-    /// <summary>facing a good direction at the desk</summary>
-    public const string KuaDesk = "kua_desk";
-
+    
     //---a set makes "is this a real code?" a quick lookup
     //--ref https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1
     /// <summary>
@@ -56,7 +50,6 @@ public static class RuleCodes
         Coffin, BedSeesDoor, BedSolidWall, BedUnderWindow, MirrorFacesBed,
         DeskSeesDoor, DeskKnowledge,
         SofaSolidWall, SofaSeesDoor,
-        DoorClear, QiReachesWindow, NoStuckCorners, PlantWealth,
-        KuaBed, KuaDesk
+        DoorClear, QiReachesWindow, NoStuckCorners, PlantWealth
     };
 }

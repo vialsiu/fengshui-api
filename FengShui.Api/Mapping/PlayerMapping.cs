@@ -21,9 +21,6 @@ public static class PlayerMapping
         {
             Id = player.Id,
             Name = player.Name,
-            BirthYear = player.BirthYear,
-            //---the enum goes out as lowercase text, like "female"
-            KuaFormula = player.KuaFormula?.ToString().ToLowerInvariant(),
             ApiKey = withKey ? player.ApiKey : null
         };
     }
