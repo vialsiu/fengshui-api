@@ -2,7 +2,7 @@
 namespace FengShui.Api.Models;
 
 /// <summary>
-/// the five elements, furniture and kua numbers each belong to one
+/// the five elements and furniture and each belong to one
 /// </summary>
 public enum Element
 {

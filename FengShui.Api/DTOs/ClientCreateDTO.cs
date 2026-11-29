@@ -2,7 +2,7 @@
 namespace FengShui.Api.DTOs;
 
 /// <summary>
-/// a new client, the birth year is kept so their kua number can be worked out
+/// a new client, or the new details for one
 /// </summary>
 public class ClientCreateDTO
 {
@@ -10,8 +10,4 @@ public class ClientCreateDTO
     public string? Name { get; set; }
     /// <summary>how old they are</summary>
     public int Age { get; set; }
-    /// <summary>year they were born, for the kua number</summary>
-    public int BirthYear { get; set; }
-    /// <summary>male or female, the kua formula is different for each</summary>
-    public string? KuaFormula { get; set; }
 }

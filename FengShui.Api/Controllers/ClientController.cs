@@ -56,7 +56,7 @@ namespace FengShui.Api.Controllers
         /// <param name="client">the new client</param>
         /// <returns>the client that was made</returns>
         /// <response code="201">client made</response>
-        /// <response code="400">missing name, the age doesn't match the birth year, or the kua formula isn't valid</response>
+        /// <response code="400">missing name, or the age isn't between 1 and 120</response>
         /// <response code="401">no api key sent</response>
         /// <response code="403">not the admin key</response>
         [HttpPost]
@@ -81,7 +81,7 @@ namespace FengShui.Api.Controllers
         /// <param name="id">client id</param>
         /// <param name="client">the new details</param>
         /// <response code="204">changed</response>
-        /// <response code="400">missing name, the age doesn't match the birth year, or the kua formula isn't valid</response>
+        /// <response code="400">missing name, or the age isn't between 1 and 120</response>
         /// <response code="401">no api key sent</response>
         /// <response code="403">not the admin key</response>
         /// <response code="404">no client with that id</response>

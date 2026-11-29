@@ -35,8 +35,5 @@ public static class ClientMapping
     {
         target.Name = dto.Name!.Trim();
         target.Age = dto.Age;
-        target.BirthYear = dto.BirthYear;
-        EnumText.TryParse<KuaFormula>(dto.KuaFormula, out var formula);
-        target.KuaFormula = formula;
     }
 }
