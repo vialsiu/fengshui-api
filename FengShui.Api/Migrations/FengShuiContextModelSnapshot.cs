@@ -26,13 +26,6 @@ namespace FengShui.Api.Migrations
                     b.Property<int>("Age")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("BirthYear")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("KuaFormula")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -46,32 +39,24 @@ namespace FengShui.Api.Migrations
                         {
                             Id = 1,
                             Age = 34,
-                            BirthYear = 1992,
-                            KuaFormula = "Female",
                             Name = "Maya Lennon"
                         },
                         new
                         {
                             Id = 2,
                             Age = 41,
-                            BirthYear = 1985,
-                            KuaFormula = "Female",
                             Name = "Ruth Okafor"
                         },
                         new
                         {
                             Id = 3,
                             Age = 22,
-                            BirthYear = 2004,
-                            KuaFormula = "Male",
                             Name = "Tom Brennan"
                         },
                         new
                         {
                             Id = 4,
                             Age = 52,
-                            BirthYear = 1974,
-                            KuaFormula = "Male",
                             Name = "Declan Murphy"
                         });
                 });
@@ -832,12 +817,6 @@ namespace FengShui.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("BirthYear")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("KuaFormula")
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -1219,26 +1198,6 @@ namespace FengShui.Api.Migrations
                             Severity = "Tip",
                             Title = "A plant in the wealth area",
                             Why = "Healthy plants are wood energy, and wood feeds growth in the wealth corner."
-                        },
-                        new
-                        {
-                            Id = 14,
-                            Category = "Personal",
-                            Code = "kua_bed",
-                            RoomKind = "Bedroom",
-                            Severity = "Suggestion",
-                            Title = "Head points a good direction",
-                            Why = "Everyone has four lucky directions from their kua number. Sleeping with your head towards one helps you rest."
-                        },
-                        new
-                        {
-                            Id = 15,
-                            Category = "Personal",
-                            Code = "kua_desk",
-                            RoomKind = "Study",
-                            Severity = "Tip",
-                            Title = "Facing a good direction at the desk",
-                            Why = "Facing one of your lucky directions while you work is said to help success and focus."
                         });
                 });
 
