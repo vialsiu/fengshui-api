@@ -4,6 +4,7 @@ using FengShui.Api.Repositories;
 using Microsoft.AspNetCore.Authentication;
 using Scalar.AspNetCore;
 using FengShui.Api.Services;
+using FengShui.Api.RulesEngine;
 
 namespace FengShui.Api;
 
@@ -41,6 +42,8 @@ public class Program
         builder.Services.AddScoped<IPlayerRepository, EfPlayerRepository>();
         //------the placement service is shared by saving, checking and qi flow
         builder.Services.AddScoped<IPlacementService, PlacementService>();
+        //-----every rule check plus the checker that runs them
+        builder.Services.AddRulesEngine(); 
         //--------api key login, the handler reads the X-Api-Key header on every request
         builder.Services.AddAuthentication(ApiKeyDefaults.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyDefaults.SchemeName, null);
