@@ -6,6 +6,7 @@ using FengShui.Api.DTOs;
 using FengShui.Api.Mapping;
 using FengShui.Api.Models;
 using FengShui.Api.Repositories;
+using FengShui.Api.RulesEngine;
 using FengShui.Api.Validation;
 
 namespace FengShui.Api.Controllers
@@ -57,15 +58,18 @@ namespace FengShui.Api.Controllers
         /// get the bagua map for a room, the 9 life areas and where each one sits
         /// </summary>
         /// <param name="id">room id</param>
-        /// <returns>the 9 areas, turned to match the door wall</returns>
-        /// <response code="200">the 9 areas</response>
+        /// <returns>the 9 areas, turned so knowledge, career and helpful people are on the door wall</returns>
+        /// <response code="200">the 9 areas, far row first</response>
         /// <response code="401">no api key sent</response>
-        /// <response code="404">no room with that id</response>
+        /// <response code="404">no room with that id, or it's someone else's</response>
         [HttpGet("{id}/bagua")]
-        public ActionResult<IEnumerable<BaguaAreaDTO>> GetBagua(int id)
+        public async Task<ActionResult<IEnumerable<BaguaAreaDTO>>> GetBagua(int id)
         {
-            //--------only the design for now, filled in on feature/bagua
-            return StatusCode(501);
+            var room = await rooms.GetByIdAsync(id);
+            if (room == null || !CanSee(room))
+                return NotFound();
+
+            return BaguaMap.Boxes(room).Select(b => b.ToDto()).ToList();
         }
 
         /// <summary>
