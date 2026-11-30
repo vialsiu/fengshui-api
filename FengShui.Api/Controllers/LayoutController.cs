@@ -7,6 +7,7 @@ using FengShui.Api.Mapping;
 using FengShui.Api.Models;
 using FengShui.Api.Repositories;
 using FengShui.Api.Services;
+using FengShui.Api.RulesEngine;
 
 namespace FengShui.Api.Controllers
 {
@@ -182,17 +183,22 @@ namespace FengShui.Api.Controllers
         /// <summary>
         /// find how qi flows through a layout, from the door to the window
         /// </summary>
-        /// <param name="layout">the room and every piece</param>
-        /// <returns>the path qi takes and any squares it never reaches</returns>
+        /// <param name="layout">the room, the request if there is one, and every piece</param>
+        /// <returns>the shortest path qi takes to the window and any squares it never reaches</returns>
         /// <response code="200">worked out, an empty room has no stuck squares</response>
         /// <response code="400">two pieces overlap, a piece is outside the room, a furniture code doesn't exist, or there's more of a piece than the client owns</response>
         /// <response code="401">no api key sent</response>
-        /// <response code="404">the room doesn't exist</response>
+        /// <response code="404">the room or request doesn't exist</response>
         [HttpPost("qiflow")]
-        public ActionResult<QiFlowDTO> GetQiFlow(LayoutCheckDTO layout)
+        public async Task<ActionResult<QiFlowDTO>> GetQiFlow(LayoutCheckDTO layout)
         {
-            //----only the design for now, filled in on feature/qi-flow
-            return StatusCode(501);
+            //---same checks as saving, so qi flow is never worked out for an impossible layout
+            var built = await placementService.BuildAsync(layout.RoomId, layout.RequestId, layout.Placements,
+                User.GetPlayerId(), User.IsAdmin());
+            if (!built.Ok)
+                return built.NotFound ? NotFound(built.Error) : BadRequest(built.Error);
+
+            return QiFlow.Trace(built.Room!, built.Placements).ToDto();
         }
 
         /// <summary>
