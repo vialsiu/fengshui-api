@@ -16,6 +16,8 @@ public class ReportDTO
     public string? Concern { get; set; }
     /// <summary>name of the room</summary>
     public string? RoomName { get; set; }
+    /// <summary>harmony of the messy room the client started with, the same as harmony for your own room</summary>
+    public int StartHarmony { get; set; }
     /// <summary>0 to 100, 100 means every rule is followed</summary>
     public int Harmony { get; set; }
     /// <summary>rules that were broken at the start and are kept now</summary>

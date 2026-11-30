@@ -44,6 +44,8 @@ public class Program
         builder.Services.AddScoped<IPlacementService, PlacementService>();
         //-----every rule check plus the checker that runs them
         builder.Services.AddRulesEngine(); 
+        //---the consultation report uses the rules engine, so it's registered after it
+        builder.Services.AddScoped<IConsultationReporter, ConsultationReporter>();
         //--------api key login, the handler reads the X-Api-Key header on every request
         builder.Services.AddAuthentication(ApiKeyDefaults.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyDefaults.SchemeName, null);
