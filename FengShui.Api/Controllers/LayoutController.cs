@@ -17,13 +17,15 @@ namespace FengShui.Api.Controllers
     /// <param name="layouts">where layouts are stored</param>
     /// <param name="placementService">checks and builds the pieces</param>
     /// <param name="checker">the rules engine</param>
+    /// <param name="reporter">builds the consultation reports</param>
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
     public class LayoutController(
         ILayoutRepository layouts,
         IPlacementService placementService,
-        ILayoutChecker checker) : ControllerBase
+        ILayoutChecker checker,
+        IConsultationReporter reporter) : ControllerBase
     {
         //----names longer than this won't fit in the saved layouts list
         private const int MaxNameLength = 40;
@@ -62,8 +64,7 @@ namespace FengShui.Api.Controllers
             if (found == null)
                 return NotFound();
 
-            //------start and example layouts belong to the game, everyone can see them
-            if (found.PlayerId != null && !User.IsAdmin() && found.PlayerId != User.GetPlayerId())
+            if (!CanSee(found))
                 return Forbid();
 
             return found.ToDto();
@@ -212,19 +213,33 @@ namespace FengShui.Api.Controllers
         }
 
         /// <summary>
-        /// get the consultation report for one of your saved layouts
+        /// get the consultation report for one of your saved layouts, the before and after for the client
         /// </summary>
         /// <param name="id">layout id</param>
-        /// <returns>the client and request, what got fixed, what's still broken and the harmony</returns>
+        /// <returns>the client and request, the harmony before and after, what got fixed and what's still broken</returns>
         /// <response code="200">the report, works without a request for your own room too</response>
         /// <response code="401">no api key sent</response>
         /// <response code="403">it's someone else's layout</response>
         /// <response code="404">no layout with that id</response>
         [HttpGet("{id}/report")]
-        public ActionResult<ReportDTO> GetReport(int id)
+        public async Task<ActionResult<ReportDTO>> GetReport(int id)
         {
-            //-------only the design for now, filled in on feature/reports
-            return StatusCode(501);
+            var found = await layouts.GetWithPlacementsAsync(id);
+            if (found == null)
+                return NotFound();
+
+            if (!CanSee(found))
+                return Forbid();
+
+            //------the reporter pulls in the request, the messy start and the rules engine
+            var report = await reporter.BuildAsync(found);
+            return report.ToDto();
+        }
+
+        //-----start and example layouts belong to the game, everyone can see them, saved ones only their owner and the admin
+        private bool CanSee(Layout layout)
+        {
+            return layout.PlayerId == null || User.IsAdmin() || layout.PlayerId == User.GetPlayerId();
         }
 
         //---every saved layout needs a name so it shows up nicely in your list
