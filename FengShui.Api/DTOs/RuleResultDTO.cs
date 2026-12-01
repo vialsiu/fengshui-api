@@ -12,7 +12,7 @@ public class RuleResultDTO
     public string? Title { get; set; }
     /// <summary>the why behind it</summary>
     public string? Why { get; set; }
-    /// <summary>2 if the client's concern makes it count double, otherwise 1</summary>
+    /// <summary>how much it counts towards harmony: 1 for a tip, 3 for a suggestion, doubled if it matters for the client's concern</summary>
     public int Weight { get; set; }
     /// <summary>furniture codes that break it, empty if it's kept</summary>
     public List<string> Pieces { get; set; } = new List<string>();

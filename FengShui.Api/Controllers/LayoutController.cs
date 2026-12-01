@@ -6,8 +6,8 @@ using FengShui.Api.DTOs;
 using FengShui.Api.Mapping;
 using FengShui.Api.Models;
 using FengShui.Api.Repositories;
-using FengShui.Api.Services;
 using FengShui.Api.RulesEngine;
+using FengShui.Api.Services;
 
 namespace FengShui.Api.Controllers
 {
@@ -16,10 +16,16 @@ namespace FengShui.Api.Controllers
     /// </summary>
     /// <param name="layouts">where layouts are stored</param>
     /// <param name="placementService">checks and builds the pieces</param>
+    /// <param name="checker">the rules engine</param>
+    /// <param name="reporter">builds the consultation reports</param>
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class LayoutController(ILayoutRepository layouts, IPlacementService placementService) : ControllerBase
+    public class LayoutController(
+        ILayoutRepository layouts,
+        IPlacementService placementService,
+        ILayoutChecker checker,
+        IConsultationReporter reporter) : ControllerBase
     {
         //----names longer than this won't fit in the saved layouts list
         private const int MaxNameLength = 40;
@@ -58,8 +64,7 @@ namespace FengShui.Api.Controllers
             if (found == null)
                 return NotFound();
 
-            //------start and example layouts belong to the game, everyone can see them
-            if (found.PlayerId != null && !User.IsAdmin() && found.PlayerId != User.GetPlayerId())
+            if (!CanSee(found))
                 return Forbid();
 
             return found.ToDto();
@@ -168,16 +173,22 @@ namespace FengShui.Api.Controllers
         /// check a layout against the feng shui rules without saving it
         /// </summary>
         /// <param name="layout">the room, the request if there is one, and every piece</param>
-        /// <returns>broken rules, kept rules and a harmony score</returns>
+        /// <returns>broken rules (heaviest first), kept rules and a harmony score</returns>
         /// <response code="200">checked, harmony is 100 when every rule is followed</response>
         /// <response code="400">two pieces overlap, a piece is outside the room, a furniture code doesn't exist, or there's more of a piece than the client owns</response>
         /// <response code="401">no api key sent</response>
         /// <response code="404">the room or request doesn't exist</response>
         [HttpPost("check")]
-        public ActionResult<CheckResultDTO> CheckLayout(LayoutCheckDTO layout)
+        public async Task<ActionResult<CheckResultDTO>> CheckLayout(LayoutCheckDTO layout)
         {
-            //-----only the design for now, filled in on feature/rules-engine
-            return StatusCode(501);
+            //---same checks as saving first, the rules only make sense for a layout that's actually possible
+            var built = await placementService.BuildAsync(layout.RoomId, layout.RequestId, layout.Placements,
+                User.GetPlayerId(), User.IsAdmin());
+            if (!built.Ok)
+                return built.NotFound ? NotFound(built.Error) : BadRequest(built.Error);
+
+            var result = await checker.CheckAsync(built.Room!, built.Placements, built.Request);
+            return result.ToDto();
         }
 
         /// <summary>
@@ -202,19 +213,33 @@ namespace FengShui.Api.Controllers
         }
 
         /// <summary>
-        /// get the consultation report for one of your saved layouts
+        /// get the consultation report for one of your saved layouts, the before and after for the client
         /// </summary>
         /// <param name="id">layout id</param>
-        /// <returns>the client and request, what got fixed, what's still broken and the harmony</returns>
+        /// <returns>the client and request, the harmony before and after, what got fixed and what's still broken</returns>
         /// <response code="200">the report, works without a request for your own room too</response>
         /// <response code="401">no api key sent</response>
         /// <response code="403">it's someone else's layout</response>
         /// <response code="404">no layout with that id</response>
         [HttpGet("{id}/report")]
-        public ActionResult<ReportDTO> GetReport(int id)
+        public async Task<ActionResult<ReportDTO>> GetReport(int id)
         {
-            //-------only the design for now, filled in on feature/reports
-            return StatusCode(501);
+            var found = await layouts.GetWithPlacementsAsync(id);
+            if (found == null)
+                return NotFound();
+
+            if (!CanSee(found))
+                return Forbid();
+
+            //------the reporter pulls in the request, the messy start and the rules engine
+            var report = await reporter.BuildAsync(found);
+            return report.ToDto();
+        }
+
+        //-----start and example layouts belong to the game, everyone can see them, saved ones only their owner and the admin
+        private bool CanSee(Layout layout)
+        {
+            return layout.PlayerId == null || User.IsAdmin() || layout.PlayerId == User.GetPlayerId();
         }
 
         //---every saved layout needs a name so it shows up nicely in your list
