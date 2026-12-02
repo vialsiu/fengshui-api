@@ -142,12 +142,14 @@ else
     /// <summary>the request from the url, like /room/1</summary>
     [Parameter] public int RequestId { get; set; }
 
-    //---the room is drawn as big as fits about 720px, but a square never goes over 44px
-    private const int MaxBoard = 720;
-    private const int MaxCell = 44;
+    //---the longest side of the room is drawn about 560px, so even a big room fits on a laptop screen
+    private const int MaxBoard = 560;
+    //------but a square is never smaller than 26px (still easy to click) or bigger than 40px
+    private const int MinCell = 26;
+    private const int MaxCell = 40;
 
     //------one square on screen, small rooms get bigger squares than big rooms
-    private int Cell => room == null ? MaxCell : Math.Min(MaxCell, MaxBoard / Math.Max(room.Cols, room.Rows));
+    private int Cell => room == null ? MaxCell : Math.Clamp(MaxBoard / Math.Max(room.Cols, room.Rows), MinCell, MaxCell);
 
     private ClientRequest? request;
     private Room? room;
