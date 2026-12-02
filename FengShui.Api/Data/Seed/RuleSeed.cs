@@ -57,7 +57,7 @@ public static class RuleSeed
         {
             Id = 6, Code = "desk_sees_door", Title = "Face the door when you sit at the desk", Category = RuleCategory.Room,
             Severity = Severity.Suggestion, RoomKind = RoomKind.Study,
-            Why = "Turn the desk so the side you sit at faces the door. With your back to the door part of you stays on alert, so it's harder to focus."
+            Why = "Turn the desk chair so you face the door while you work. With your back to the door part of you stays on alert, so it's harder to focus."
         },
 
         //----living room
