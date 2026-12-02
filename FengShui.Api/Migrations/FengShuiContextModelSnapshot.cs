@@ -1139,8 +1139,8 @@ namespace FengShui.Api.Migrations
                             Code = "desk_sees_door",
                             RoomKind = "Study",
                             Severity = "Suggestion",
-                            Title = "The desk can see the door",
-                            Why = "Sitting with your back to the door keeps part of you on alert, so it's harder to focus."
+                            Title = "Face the door when you sit at the desk",
+                            Why = "Turn the desk so the side you sit at faces the door. With your back to the door part of you stays on alert, so it's harder to focus."
                         },
                         new
                         {
@@ -1159,8 +1159,8 @@ namespace FengShui.Api.Migrations
                             Code = "sofa_sees_door",
                             RoomKind = "Living",
                             Severity = "Tip",
-                            Title = "The sofa can see the door",
-                            Why = "The command position works for the main seat in a living room too."
+                            Title = "Face the door when you sit on the sofa",
+                            Why = "Turn the sofa so you can see the door from it. Seeing who comes in lets you relax properly."
                         },
                         new
                         {

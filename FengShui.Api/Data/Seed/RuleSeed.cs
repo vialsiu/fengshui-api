@@ -55,9 +55,9 @@ public static class RuleSeed
         //-----ref https://www.officernd.com/blog/feng-shui-office-layout/
         new Rule
         {
-            Id = 6, Code = "desk_sees_door", Title = "The desk can see the door", Category = RuleCategory.Room,
+            Id = 6, Code = "desk_sees_door", Title = "Face the door when you sit at the desk", Category = RuleCategory.Room,
             Severity = Severity.Suggestion, RoomKind = RoomKind.Study,
-            Why = "Sitting with your back to the door keeps part of you on alert, so it's harder to focus."
+            Why = "Turn the desk so the side you sit at faces the door. With your back to the door part of you stays on alert, so it's harder to focus."
         },
 
         //----living room
@@ -70,9 +70,9 @@ public static class RuleSeed
         },
         new Rule
         {
-            Id = 9, Code = "sofa_sees_door", Title = "The sofa can see the door", Category = RuleCategory.Room,
+            Id = 9, Code = "sofa_sees_door", Title = "Face the door when you sit on the sofa", Category = RuleCategory.Room,
             Severity = Severity.Tip, RoomKind = RoomKind.Living,
-            Why = "The command position works for the main seat in a living room too."
+            Why = "Turn the sofa so you can see the door from it. Seeing who comes in lets you relax properly."
         },
 
         //--------any room
