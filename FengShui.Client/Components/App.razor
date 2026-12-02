@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <ResourcePreloader />
+    <link rel="icon" type="image/png" href="images/lotus.png" />
     @* ----the same inter font as the zen design *@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" />
@@ -14,13 +15,19 @@
     <ImportMap />
     @* ------interactive everywhere, so the whole game shares one connection and one PlayerSession *@
     @* --ref https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes#apply-a-render-mode-to-the-entire-app *@
-    <HeadOutlet @rendermode="InteractiveServer" />
+    <HeadOutlet @rendermode="Mode" />
 </head>
 
 <body>
-    <Routes @rendermode="InteractiveServer" />
+    <Routes @rendermode="Mode" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 
 </html>
+
+@code {
+    //---no prerendering, so pages can read the saved player from the browser as soon as they start
+    //--ref https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes#prerendering
+    private static readonly IComponentRenderMode Mode = new InteractiveServerRenderMode(prerender: false);
+}

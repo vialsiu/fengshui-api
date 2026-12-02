@@ -1,63 +1,12 @@
 @page "/"
-@inject FengShuiApiClient Api
 @inject PlayerSession Session
-
-<PageTitle>fengshui</PageTitle>
-
-<section class="shell">
-    <div class="hero">
-        <h1>Fix their rooms, fix their lives</h1>
-    </div>
-
-    @if (Session.IsSignedIn)
-    {
-        <div class="tile">
-            @* ----the api key stays hidden, the client sends it behind the scenes on every request *@
-            <h2>Welcome, @Session.Name</h2>
-            <div class="actions">
-                <a class="btn btn-solid" href="requests">See who needs you</a>
-            </div>
-        </div>
-    }
-    else
-    {
-        @* ------a plain form, blazor stops the page reloading because the submit has a handler *@
-        <form class="tile" @onsubmit="SignUpAsync">
-            <label class="label" for="name">What should your clients call you?</label>
-            <div class="row">
-                <input id="name" class="input" @bind="name" maxlength="40" placeholder="Your name" />
-                <button class="btn btn-solid" type="submit" disabled="@busy">@(busy ? "Signing up…" : "Start consulting")</button>
-            </div>
-            @if (error != null)
-            {
-                <p class="error">@error</p>
-            }
-        </form>
-    }
-</section>
+@inject NavigationManager Nav
 
 @code {
-    private string name = "";
-    private string? error;
-    private bool busy;
-
-    //---the api checks the name, so an empty one comes back as a readable 400 message
-    private async Task SignUpAsync()
+    //---there's no start page, signed-in players go to their requests and everyone else signs in
+    protected override async Task OnInitializedAsync()
     {
-        error = null;
-        busy = true;
-        try
-        {
-            var player = await Api.SignUpAsync(name.Trim());
-            Session.SignIn(player.Id, player.Name ?? name.Trim(), player.ApiKey!);
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-        }
-        finally
-        {
-            busy = false;
-        }
+        await Session.LoadAsync();
+        Nav.NavigateTo(Session.IsSignedIn ? "requests" : "login", replace: true);
     }
 }

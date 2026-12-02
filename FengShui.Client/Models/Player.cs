@@ -9,6 +9,8 @@ public class Player
     public int Id { get; set; }
     /// <summary>their name</summary>
     public string? Name { get; set; }
+    /// <summary>their email</summary>
+    public string? Email { get; set; }
     /// <summary>their api key, only sent once</summary>
     public string? ApiKey { get; set; }
 }

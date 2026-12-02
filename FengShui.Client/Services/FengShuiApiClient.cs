@@ -13,10 +13,16 @@ public class FengShuiApiClient(HttpClient http, PlayerSession session)
     private const string ApiKeyHeader = "X-Api-Key";
 
     /// <summary>
-    /// signs up a new player, the only call that doesn't need a key, and the only time the key comes back
+    /// makes a new account, it doesn't need a key and sends one back
     /// </summary>
-    public Task<Player> SignUpAsync(string name) =>
-        SendAsync<Player>(HttpMethod.Post, "api/player", new { name }, withKey: false);
+    public Task<Player> SignUpAsync(string name, string email, string password) =>
+        SendAsync<Player>(HttpMethod.Post, "api/player", new { name, email, password }, withKey: false);
+
+    /// <summary>
+    /// logs in with an email and password, the api sends back a fresh key
+    /// </summary>
+    public Task<Player> LoginAsync(string email, string password) =>
+        SendAsync<Player>(HttpMethod.Post, "api/player/login", new { email, password }, withKey: false);
 
     /// <summary>
     /// every client request with its inventory
@@ -110,7 +116,9 @@ public class FengShuiApiClient(HttpClient http, PlayerSession session)
 
         return response.StatusCode switch
         {
-            HttpStatusCode.Unauthorized => "Your player key wasn't accepted. Sign up again.",
+            HttpStatusCode.Unauthorized when text.Length > 0 && !text.StartsWith('{') => text,
+            HttpStatusCode.Unauthorized => "You've been signed out. Sign in again.",
+            HttpStatusCode.Conflict when text.Length > 0 => text,
             HttpStatusCode.Forbidden => "You're not allowed to do that.",
             HttpStatusCode.NotFound => text.Length > 0 && !text.StartsWith('{') ? text : "That doesn't exist any more.",
             HttpStatusCode.BadRequest when text.Length > 0 && !text.StartsWith('{') => text,

@@ -1,0 +1,91 @@
+@page "/login"
+@layout AuthLayout
+@inject FengShuiApiClient Api
+@inject PlayerSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Sign in • fengshui</PageTitle>
+
+<div class="auth-topbar">
+    <div class="auth-lang">
+        <select aria-label="Language">
+            <option>English (United States)</option>
+        </select>
+    </div>
+
+    <div class="auth-top-actions">
+        <span>Don't have an account?</span>
+        <a class="btn btn-ghost" href="signup">Create one</a>
+    </div>
+</div>
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-card-head">
+            <div class="auth-avatar"></div>
+            <h1 class="auth-title">Welcome back</h1>
+            <p class="auth-subtitle">Sign in to see which clients need your help today.</p>
+        </div>
+
+        @if (error != null)
+        {
+            <div class="auth-error">@error</div>
+        }
+
+        <form class="auth-form" @onsubmit="SignInAsync">
+            <div class="auth-field">
+                <label for="email">Email</label>
+                <input id="email" type="email" required @bind="email" />
+            </div>
+
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <PasswordField @bind-Value="password" />
+            </div>
+
+            <button class="auth-primary is-enabled" type="submit" disabled="@busy">
+                @(busy ? "Signing in…" : "Sign in")
+            </button>
+        </form>
+
+        <div class="auth-divider">OR</div>
+
+        <a class="auth-provider" href="signup">Create a new account</a>
+    </div>
+</div>
+
+@code {
+    //---someone already signed in in this tab goes straight to their requests
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        if (Session.IsSignedIn)
+            Nav.NavigateTo("requests", replace: true);
+    }
+
+    private string email = "";
+    private string password = "";
+    private string? error;
+    private bool busy;
+
+    //------the api checks the password and sends back a fresh key, a wrong one comes back as a readable 401
+    private async Task SignInAsync()
+    {
+        error = null;
+        busy = true;
+        try
+        {
+            var player = await Api.LoginAsync(email.Trim(), password);
+            await Session.SignInAsync(player.Id, player.Name ?? "", player.ApiKey!);
+            Nav.NavigateTo("requests", replace: true);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

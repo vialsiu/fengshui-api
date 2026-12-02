@@ -1,0 +1,103 @@
+@page "/signup"
+@layout AuthLayout
+@inject FengShuiApiClient Api
+@inject PlayerSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Create account • fengshui</PageTitle>
+
+<div class="auth-topbar">
+    <div class="auth-lang">
+        <select aria-label="Language">
+            <option>English (United States)</option>
+        </select>
+    </div>
+
+    <div class="auth-top-actions">
+        <span>Already have an account?</span>
+        <a class="btn btn-ghost" href="login">Sign in</a>
+    </div>
+</div>
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-card-head">
+            <div class="auth-avatar"></div>
+            <h1 class="auth-title">Create an account</h1>
+        </div>
+
+        @if (error != null)
+        {
+            <div class="auth-error">@error</div>
+        }
+
+        <form class="auth-form" @onsubmit="CreateAsync">
+            <div class="auth-field">
+                <label for="name">Name</label>
+                <input id="name" required maxlength="40" @bind="name" />
+            </div>
+
+            <div class="auth-field">
+                <label for="email">Email</label>
+                <input id="email" type="email" required @bind="email" />
+            </div>
+
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <PasswordField @bind-Value="password" MinLength="10" />
+            </div>
+
+            <label class="auth-check">
+                <input type="checkbox" @bind="agreed" />
+                <span>By creating an account, I agree to our <u>Terms of use</u> and <u>Privacy Policy</u></span>
+            </label>
+
+            @* ---the button only lights up once the box is ticked, the same as chilldog *@
+            <button class="auth-primary @(agreed ? "is-enabled" : "")" type="submit" disabled="@(!agreed || busy)">
+                @(busy ? "Creating account…" : "Create account")
+            </button>
+        </form>
+
+        <div class="auth-divider">OR</div>
+
+        <a class="auth-provider" href="login">Sign in instead</a>
+    </div>
+</div>
+
+@code {
+    //---someone already signed in in this tab goes straight to their requests
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        if (Session.IsSignedIn)
+            Nav.NavigateTo("requests", replace: true);
+    }
+
+    private string name = "";
+    private string email = "";
+    private string password = "";
+    private bool agreed;
+    private string? error;
+    private bool busy;
+
+    //------the api owns the password rules, so a weak one comes back with exactly what's missing
+    private async Task CreateAsync()
+    {
+        error = null;
+        busy = true;
+        try
+        {
+            var player = await Api.SignUpAsync(name.Trim(), email.Trim(), password);
+            await Session.SignInAsync(player.Id, player.Name ?? name.Trim(), player.ApiKey!);
+            Nav.NavigateTo("requests", replace: true);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
