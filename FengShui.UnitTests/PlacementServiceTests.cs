@@ -14,7 +14,7 @@ public class PlacementServiceTests
 {
     private PlacementService _service = null!;
 
-    //---a fresh service with fake storage before every test, so tests can't affect each other
+    //----a fresh service with fake storage before every test, so tests can't affect each other
     [SetUp]
     public void SetUp()
     {
@@ -36,7 +36,7 @@ public class PlacementServiceTests
         return new PlacementDTO { Furniture = code, Col = col, Row = row, Rotation = rotation };
     }
 
-    //-----maya's fixed room written as dtos, the way the frontend would send it
+    //--------maya's fixed room written as dtos, the way the frontend would send it
     private static List<PlacementDTO> MayasFixed()
     {
         return TestData.MayasFixed()
@@ -69,7 +69,7 @@ public class PlacementServiceTests
     [Test]
     public async Task BuildAsync_RugUnderTheBed_IsAllowed()
     {
-        //---maya doesn't own a rug, so this uses the player's own room where anything goes
+        //---------maya doesn't own a rug, so this uses the player's own room where anything goes
         var pieces = new List<PlacementDTO> { Piece("rug", 3, 3), Piece("bed", 4, 4) };
 
         var result = await _service.BuildAsync(9, null, pieces, 5, false);
@@ -128,7 +128,7 @@ public class PlacementServiceTests
         Assert.That(result.NotFound, Is.True);
     }
 
-    //--------without a request a player can only use their own room, the admin can use any
+    //---without a request a player can only use their own room, the admin can use any
     [TestCase(5, false, true)]
     [TestCase(7, false, false)]
     [TestCase(null, true, true)]

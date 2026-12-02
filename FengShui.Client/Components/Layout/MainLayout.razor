@@ -2,14 +2,14 @@
 @inject PlayerSession Session
 @inject NavigationManager Nav
 
-@* ------the header goes right across the top, then the same painting split as the sign-in pages *@
+@* --------the header goes right across the top, then the same painting split as the sign-in pages *@
 <header class="app-topbar">
     <a class="brand" href="requests">
         <img class="brand-mark" src="images/lotus.png" alt="" />
         <span class="brand-name">FENGSHUI</span>
     </a>
 
-    @* ---shows who's playing *@
+    @* --shows who's playing *@
     <div class="topbar-right">
         @if (Session.IsSignedIn)
         {
@@ -28,13 +28,13 @@
 </div>
 
 @code {
-    //------the header shows the name, so it waits for the saved player too
+    //----the header shows the name, so it waits for the saved player too
     protected override async Task OnInitializedAsync()
     {
         await Session.LoadAsync();
     }
 
-    //----forgets the key on this side, the next sign-in gets a fresh one from the api anyway
+    //--forgets the key on this side, the next sign-in gets a fresh one from the api anyway
     private async Task SignOut()
     {
         await Session.SignOutAsync();

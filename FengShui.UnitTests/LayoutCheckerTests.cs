@@ -11,7 +11,7 @@ namespace FengShui.UnitTests;
 /// </summary>
 public class LayoutCheckerTests
 {
-    //---every check the real app registers
+    //---------every check the real app registers
     private static readonly IRuleCheck[] AllChecks =
     [
         new CoffinCheck(), new BedSeesDoorCheck(), new BedSolidWallCheck(), new BedUnderWindowCheck(),
@@ -30,7 +30,7 @@ public class LayoutCheckerTests
     {
         var result = await Checker().CheckAsync(TestData.MayasBedroom(), TestData.MayasStart(), TestData.MayasRequest());
 
-        //------10 kept out of 29
+        //----10 kept out of 29
         Assert.That(result.Harmony, Is.EqualTo(34));
     }
 
@@ -45,7 +45,7 @@ public class LayoutCheckerTests
     [Test]
     public async Task CheckAsync_RuleWordingDeleted_StopsCounting()
     {
-        //---without the coffin rule its 6 broken points disappear: 10 kept out of 23
+        //-----without the coffin rule its 6 broken points disappear: 10 kept out of 23
         var result = await Checker(leaveOut: RuleCodes.Coffin)
             .CheckAsync(TestData.MayasBedroom(), TestData.MayasStart(), TestData.MayasRequest());
 
@@ -55,7 +55,7 @@ public class LayoutCheckerTests
     [Test]
     public async Task CheckAsync_OwnRoom_NothingCountsDouble()
     {
-        //--------no request means no concern, so every rule is just its severity: 7 kept out of 18
+        //---no request means no concern, so every rule is just its severity: 7 kept out of 18
         var result = await Checker().CheckAsync(TestData.MayasBedroom(), TestData.MayasStart(), null);
 
         Assert.That(result.Harmony, Is.EqualTo(39));

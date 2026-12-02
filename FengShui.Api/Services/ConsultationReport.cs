@@ -12,6 +12,7 @@ namespace FengShui.Api.Services;
 /// <param name="StartHarmony">harmony of the client's messy starting layout</param>
 /// <param name="Now">the check of the saved layout</param>
 /// <param name="Fixed">rules that were broken at the start and are kept now</param>
+//------ref https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record
 public record ConsultationReport(
     Layout Layout,
     Request? Request,

@@ -7,12 +7,12 @@ namespace FengShui.Client.Services;
 /// who is playing right now, saved in the browser tab so refreshing or going back doesn't sign them out
 /// </summary>
 /// <param name="storage">the tab's session storage, encrypted so the key can't be read or changed by hand</param>
-//---ref https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/protected-browser-storage
+//--------ref https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/protected-browser-storage
 public class PlayerSession(ProtectedSessionStorage storage)
 {
     private const string StorageKey = "fengshui-player";
 
-    //------every page asks for the saved player, they all wait on the same read instead of reading it again
+    //---------every page asks for the saved player, they all wait on the same read instead of reading it again
     private Task? loading;
 
     /// <summary>the player's id from the api</summary>
@@ -73,6 +73,6 @@ public class PlayerSession(ProtectedSessionStorage storage)
         }
     }
 
-    //---what gets saved in the tab, a record because it's only ever read whole
+    //------what gets saved in the tab, a record because it's only ever read whole
     private record SavedPlayer(int PlayerId, string Name, string ApiKey);
 }

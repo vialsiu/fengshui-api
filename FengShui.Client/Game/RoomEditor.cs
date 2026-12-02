@@ -5,7 +5,7 @@ namespace FengShui.Client.Game;
 /// <summary>
 /// the furniture in a room while the player moves it around, the page only draws it
 /// </summary>
-//---kept out of the razor page so the rules for moving, turning and counting are in one plain class
+//--kept out of the razor page so the rules for moving, turning and counting are in one plain class
 public class RoomEditor
 {
     private readonly Dictionary<string, FurnitureType> types;
@@ -28,7 +28,7 @@ public class RoomEditor
     public RoomEditor(Room room, IEnumerable<FurnitureType> allTypes, List<InventoryItem> inventory, IEnumerable<Placement> startPieces)
     {
         Room = room;
-        //------looked up by code all the time, so a dictionary instead of searching a list
+        //-------looked up by code all the time, so a dictionary instead of searching a list
         types = allTypes.Where(t => t.Code != null).ToDictionary(t => t.Code!);
         this.inventory = inventory;
         start = startPieces.ToList();
@@ -70,7 +70,7 @@ public class RoomEditor
         var piece = new Placement { Furniture = code, Rotation = 0 };
         var (width, height) = SizeOf(piece);
 
-        //------tries every square from the top-left, row by row, until the piece doesn't land on anything
+        //---tries every square from the top-left, row by row, until the piece doesn't land on anything
         for (var row = 1; row + height - 1 <= Room.Rows; row++)
         {
             for (var col = 1; col + width - 1 <= Room.Cols; col++)
@@ -99,7 +99,7 @@ public class RoomEditor
         var (aWidth, aHeight) = SizeOf(a);
         var (bWidth, bHeight) = SizeOf(b);
 
-        //---two rectangles overlap unless one is completely to the side of, above or below the other
+        //------two rectangles overlap unless one is completely to the side of, above or below the other
         return a.Col < b.Col + bWidth && b.Col < a.Col + aWidth
             && a.Row < b.Row + bHeight && b.Row < a.Row + aHeight;
     }
@@ -120,7 +120,7 @@ public class RoomEditor
     public void Rotate(Placement piece)
     {
         piece.Rotation = (piece.Rotation + 90) % 360;
-        //---a turned piece can poke out of the room, so it's nudged back in
+        //--------a turned piece can poke out of the room, so it's nudged back in
         MoveTo(piece, piece.Col, piece.Row);
     }
 

@@ -7,6 +7,7 @@ namespace FengShui.Api.RulesEngine;
 /// <param name="Applies">false when the rule can't be judged, like a mirror rule with no bed</param>
 /// <param name="IsBroken">true when the layout breaks the rule</param>
 /// <param name="Pieces">furniture codes that break it, can be empty for whole-room rules</param>
+//---ref https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record
 public record RuleOutcome(bool Applies, bool IsBroken, IReadOnlyList<string> Pieces)
 {
     /// <summary>the rule doesn't count for this layout</summary>

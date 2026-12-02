@@ -10,4 +10,5 @@ namespace FengShui.Api.RulesEngine;
 /// <param name="Placements">every piece, with its furniture type set</param>
 /// <param name="Request">the request it's for, with the inventory loaded, null for your own room</param>
 /// <param name="QiFlow">the qi flow, worked out once and shared by the rules that need it</param>
+//-----ref https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record
 public record RuleContext(Room Room, IReadOnlyList<Placement> Placements, Request? Request, QiFlowResult QiFlow);

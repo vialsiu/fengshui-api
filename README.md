@@ -10,7 +10,7 @@ The API has full CRUD for players, clients, rooms, furniture types, rules, reque
 
 Everything is stored in SQLite through EF Core, in 9 tables (one client has many requests, one request has many furniture items, one layout has many placements and so on). Controllers only ever see repository interfaces, and they send back DTOs instead of the stored models, so things like API keys never leak out.
 
-The extras are the Blazor game, the rules engine that scores harmony, the qi flow check (a breadth-first search from the door to the window), and Docker. The Postman collection has 39 tests and there are 28 unit tests.
+The extras are the Blazor game, the rules engine that scores harmony, the qi flow check (a breadth-first search from the door to the window), and Docker. The Postman collection has 39 tests and there are 29 unit tests.
 
 ## Running it
 
@@ -72,6 +72,12 @@ Sign in or make an account, then pick a client from My Client Requests. Their ro
 - [Blazor render modes for the whole app (Microsoft)](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes#apply-a-render-mode-to-the-entire-app)
 - [Blazor prerendering (Microsoft)](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes#prerendering)
 - [Protected browser storage (Microsoft)](https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/protected-browser-storage)
+- [Blazor event handling (Microsoft)](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/event-handling)
+- [Starting tasks at the same time (Microsoft)](https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/#start-tasks-concurrently)
+- [Basic concepts of grid layout (MDN)](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout)
+- [pointer-events (MDN)](https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events)
+- [z-index (MDN)](https://developer.mozilla.org/en-US/docs/Web/CSS/z-index)
+- [blazor.web.js 404 after upgrading to .NET 10 (Start Debugging)](https://startdebugging.net/2026/11/fix-blazor-oninitializedasync-not-called-prerender-false-after-upgrading-to-dotnet-10/)
 - [Binding with component parameters (Microsoft)](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/data-binding#binding-with-component-parameters)
 - [Eager loading of related data (Microsoft)](https://learn.microsoft.com/en-us/ef/core/querying/related-data/eager)
 - [Data seeding (Microsoft)](https://learn.microsoft.com/en-us/ef/core/modeling/data-seeding#model-managed-data)

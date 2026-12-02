@@ -57,16 +57,16 @@
 </section>
 
 @code {
-    //------one group per client, because a client can ask for more than one room
+    //-----one group per client, because a client can ask for more than one room
     private List<IGrouping<int, ClientRequest>>? clients;
     private string? error;
 
-    //------request id to the player's latest saved layout for it, so finished rooms show as done
+    //----request id to the player's latest saved layout for it, so finished rooms show as done
     private Dictionary<int, int> savedLayouts = new Dictionary<int, int>();
 
     protected override async Task OnInitializedAsync()
     {
-        //------the api needs a key, so anyone not signed in goes to the sign-in page
+        //--the api needs a key, so anyone not signed in goes to the sign-in page
         await Session.LoadAsync();
         if (!Session.IsSignedIn)
         {
@@ -78,7 +78,7 @@
         {
             var requests = await Api.GetRequestsAsync();
 
-            //---newest first from the api, so the first layout for each request is the one to show
+            //-------newest first from the api, so the first layout for each request is the one to show
             savedLayouts = (await Api.GetMyLayoutsAsync())
                 .Where(l => l.RequestId != null)
                 .GroupBy(l => l.RequestId!.Value)
@@ -94,10 +94,10 @@
         }
     }
 
-    //---the most words a card shows, so a chatty client can't stretch their card
+    //--------the most words a card shows, so a chatty client can't stretch their card
     private const int MaxWords = 40;
 
-    //------what the client said and their note about the furniture, told as one message
+    //--what the client said and their note about the furniture, told as one message
     private static string Message(IGrouping<int, ClientRequest> client)
     {
         var parts = client
