@@ -6,13 +6,12 @@ using FengShui.Api.DTOs;
 using FengShui.Api.Mapping;
 using FengShui.Api.Models;
 using FengShui.Api.Repositories;
-using FengShui.Api.RulesEngine;
 using FengShui.Api.Validation;
 
 namespace FengShui.Api.Controllers
 {
     /// <summary>
-    /// the game's rooms and the ones players make, plus the bagua map
+    /// the game's rooms and the ones players make
     /// </summary>
     /// <param name="rooms">where rooms are stored</param>
     [Route("api/[controller]")]
@@ -52,24 +51,6 @@ namespace FengShui.Api.Controllers
                 return NotFound();
 
             return room.ToDto(User.GetPlayerId());
-        }
-
-        /// <summary>
-        /// get the bagua map for a room, the 9 life areas and where each one sits
-        /// </summary>
-        /// <param name="id">room id</param>
-        /// <returns>the 9 areas, turned so knowledge, career and helpful people are on the door wall</returns>
-        /// <response code="200">the 9 areas, far row first</response>
-        /// <response code="401">no api key sent</response>
-        /// <response code="404">no room with that id, or it's someone else's</response>
-        [HttpGet("{id}/bagua")]
-        public async Task<ActionResult<IEnumerable<BaguaAreaDTO>>> GetBagua(int id)
-        {
-            var room = await rooms.GetByIdAsync(id);
-            if (room == null || !CanSee(room))
-                return NotFound();
-
-            return BaguaMap.Boxes(room).Select(b => b.ToDto()).ToList();
         }
 
         /// <summary>

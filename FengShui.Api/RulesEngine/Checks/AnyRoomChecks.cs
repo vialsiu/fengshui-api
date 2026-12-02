@@ -1,4 +1,4 @@
-﻿//--------the four rules that count in every room
+﻿//--------the three rules that count in every room, all about how qi moves
 using FengShui.Api.Models;
 
 namespace FengShui.Api.RulesEngine.Checks;
@@ -71,33 +71,5 @@ public class NoStuckCornersCheck : RuleCheck
     public override RuleOutcome Check(RuleContext context)
     {
         return context.QiFlow.Stuck.Count == 0 ? RuleOutcome.Kept : RuleOutcome.Broken();
-    }
-}
-
-/// <summary>
-/// a plant sits in the wealth area of the bagua
-/// </summary>
-public class PlantWealthCheck : RuleCheck
-{
-    /// <inheritdoc />
-    public override string Code => RuleCodes.PlantWealth;
-
-    /// <inheritdoc />
-    public override RuleOutcome Check(RuleContext context)
-    {
-        var plants = Placed(context, "plant");
-        if (plants.Count == 0)
-        {
-            //-----in your own room you can always add one, for a client it depends if they own one
-            return context.Request == null ? RuleOutcome.Broken() : WhenMissing(context, "plant");
-        }
-
-        var inWealth = plants.Any(p =>
-        {
-            var (col, row) = CentreSquare(p);
-            return BaguaMap.AreaAt(context.Room, col, row) == BaguaArea.Wealth;
-        });
-
-        return inWealth ? RuleOutcome.Kept : RuleOutcome.Broken("plant");
     }
 }

@@ -49,12 +49,4 @@ public class RuleCheckTests
 
         Assert.That(outcome.Applies, Is.False);
     }
-
-    [Test]
-    public void PlantWealth_OwnedButNotPlaced_IsBroken()
-    {
-        var outcome = new PlantWealthCheck().Check(Context(TestData.MayasBedroom(), TestData.MayasStart(), TestData.MayasRequest()));
-
-        Assert.That(outcome.Pieces, Does.Contain("plant"));
-    }
 }

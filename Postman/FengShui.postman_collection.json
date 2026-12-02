@@ -724,8 +724,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "const result = pm.response.json();",
-                  "//----the same 33 the unit tests expect",
-                  "pm.test(\"the messy room scores 33\", () => pm.expect(result.harmony).to.eql(33));",
+                  "//----the same 34 the unit tests expect",
+                  "pm.test(\"the messy room scores 34\", () => pm.expect(result.harmony).to.eql(34));",
                   "pm.test(\"some rules are broken\", () => pm.expect(result.broken).to.not.be.empty);"
                 ]
               }
@@ -926,9 +926,9 @@
                 "exec": [
                   "const report = pm.response.json();",
                   "//-------before and after, the whole point of the game",
-                  "pm.test(\"it started at 33\", () => pm.expect(report.startHarmony).to.eql(33));",
+                  "pm.test(\"it started at 34\", () => pm.expect(report.startHarmony).to.eql(34));",
                   "pm.test(\"it's now 100\", () => pm.expect(report.harmony).to.eql(100));",
-                  "pm.test(\"6 rules got fixed\", () => pm.expect(report.fixed).to.have.lengthOf(6));",
+                  "pm.test(\"5 rules got fixed\", () => pm.expect(report.fixed).to.have.lengthOf(5));",
                   "pm.test(\"nothing is still broken\", () => pm.expect(report.stillBroken).to.be.empty);"
                 ]
               }

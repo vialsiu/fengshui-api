@@ -15,9 +15,8 @@ public class LayoutCheckerTests
     private static readonly IRuleCheck[] AllChecks =
     [
         new CoffinCheck(), new BedSeesDoorCheck(), new BedSolidWallCheck(), new BedUnderWindowCheck(),
-        new MirrorFacesBedCheck(), new DeskSeesDoorCheck(), new DeskKnowledgeCheck(), new SofaSolidWallCheck(),
-        new SofaSeesDoorCheck(), new DoorClearCheck(), new QiReachesWindowCheck(), new NoStuckCornersCheck(),
-        new PlantWealthCheck()
+        new MirrorFacesBedCheck(), new DeskSeesDoorCheck(), new SofaSolidWallCheck(), new SofaSeesDoorCheck(),
+        new DoorClearCheck(), new QiReachesWindowCheck(), new NoStuckCornersCheck()
     ];
 
     private static LayoutChecker Checker(string? leaveOut = null)
@@ -27,11 +26,12 @@ public class LayoutCheckerTests
     }
 
     [Test]
-    public async Task CheckAsync_MayasStart_Scores33()
+    public async Task CheckAsync_MayasStart_Scores34()
     {
         var result = await Checker().CheckAsync(TestData.MayasBedroom(), TestData.MayasStart(), TestData.MayasRequest());
 
-        Assert.That(result.Harmony, Is.EqualTo(33));
+        //------10 kept out of 29
+        Assert.That(result.Harmony, Is.EqualTo(34));
     }
 
     [Test]
@@ -45,19 +45,19 @@ public class LayoutCheckerTests
     [Test]
     public async Task CheckAsync_RuleWordingDeleted_StopsCounting()
     {
-        //---without the coffin rule its 6 broken points disappear: 10 kept out of 24
+        //---without the coffin rule its 6 broken points disappear: 10 kept out of 23
         var result = await Checker(leaveOut: RuleCodes.Coffin)
             .CheckAsync(TestData.MayasBedroom(), TestData.MayasStart(), TestData.MayasRequest());
 
-        Assert.That(result.Harmony, Is.EqualTo(42));
+        Assert.That(result.Harmony, Is.EqualTo(43));
     }
 
     [Test]
     public async Task CheckAsync_OwnRoom_NothingCountsDouble()
     {
-        //--------no request means no concern, so every rule is just its severity: 7 kept out of 19
+        //--------no request means no concern, so every rule is just its severity: 7 kept out of 18
         var result = await Checker().CheckAsync(TestData.MayasBedroom(), TestData.MayasStart(), null);
 
-        Assert.That(result.Harmony, Is.EqualTo(37));
+        Assert.That(result.Harmony, Is.EqualTo(39));
     }
 }
