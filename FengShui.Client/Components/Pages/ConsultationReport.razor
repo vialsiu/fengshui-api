@@ -15,7 +15,7 @@ else if (report == null)
 }
 else
 {
-    <a class="room-back" href="requests">← Back to requests</a>
+    <a class="room-back" href="requests">Back to requests</a>
     <h1 class="page-title">@report.RoomName</h1>
 
     <div class="report">
@@ -25,7 +25,6 @@ else
                 <p class="report-label">When you arrived</p>
                 <span class="harmony-number">@report.StartHarmony</span><span class="harmony-out-of">/100</span>
             </div>
-            <span class="report-arrow" aria-hidden="true">→</span>
             <div>
                 <p class="report-label">Now</p>
                 <span class="harmony-number">@report.Harmony</span><span class="harmony-out-of">/100</span>

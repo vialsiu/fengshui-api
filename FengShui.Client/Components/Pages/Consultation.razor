@@ -17,7 +17,7 @@ else
 {
     <div class="room-head">
         <div>
-            <a class="room-back" href="requests">← Back to requests</a>
+            <a class="room-back" href="requests">Back to requests</a>
             <h1 class="page-title">@room.Name</h1>
         </div>
     </div>
@@ -45,7 +45,7 @@ else
                 {
                     var type = editor.TypeOf(piece.Furniture!);
                     var (width, height) = editor.SizeOf(piece);
-                    <div class="piece el-@type.Element front-@Facing(piece.Rotation) @(piece == selected ? "is-selected" : "") @(type.IsFlat ? "is-flat" : "")"
+                    <div class="piece el-@type.Element @BackClass(piece) @(piece == selected ? "is-selected" : "") @(type.IsFlat ? "is-flat" : "")"
                          style="left: @Px(piece.Col - 1)px; top: @Px(piece.Row - 1)px; width: @Px(width)px; height: @Px(height)px;"
                          title="@type.Name"
                          @onmousedown="e => StartDragging(piece, e)">
@@ -167,6 +167,9 @@ else
     private bool checking;
     private bool saving;
 
+    //------the layout this player saved for this request before, so coming back shows their work
+    private int? savedLayoutId;
+
     protected override async Task OnInitializedAsync()
     {
         await Session.LoadAsync();
@@ -186,6 +189,14 @@ else
             var types = await typesTask;
 
             editor = new RoomEditor(room, types, request.Inventory, await StartPiecesAsync());
+
+            //---newest first, so the first one for this request is the latest save
+            var saved = (await Api.GetMyLayoutsAsync()).FirstOrDefault(l => l.RequestId == RequestId);
+            if (saved != null)
+            {
+                savedLayoutId = saved.Id;
+                editor.Load(saved.Placements);
+            }
         }
         catch (ApiException ex)
         {
@@ -259,8 +270,13 @@ else
         checkError = null;
         try
         {
-            var saved = await Api.SaveLayoutAsync($"{room.Name} fixed", room.Id, RequestId, editor.Pieces);
-            Nav.NavigateTo($"report/{saved.Id}");
+            //------the first finish saves a new layout, after that the same one is updated
+            if (savedLayoutId == null)
+                savedLayoutId = (await Api.SaveLayoutAsync($"{room.Name} fixed", room.Id, RequestId, editor.Pieces)).Id;
+            else
+                await Api.UpdateLayoutAsync(savedLayoutId.Value, $"{room.Name} fixed", editor.Pieces);
+
+            Nav.NavigateTo($"report/{savedLayoutId}");
         }
         catch (ApiException ex)
         {
@@ -345,13 +361,18 @@ else
 
     private int Px(int squares) => squares * Cell;
 
-    //---rotation 0 faces down the screen, then each quarter turn goes round clockwise, the same as the api
-    private static string Facing(int rotation) => rotation switch
+    //---the thick edge is the back of a piece (backrest, headboard, where you sit at a desk) and the piece faces away from it
+    //------rotation 0 faces down the screen and each quarter turn goes round clockwise, the same as the api, so the back is the opposite side
+    //------no thick edge on the desk
+    private static string BackClass(Placement piece) =>
+        piece.Furniture == "desk" ? "" : $"back-{BackSide(piece.Rotation)}";
+
+    private static string BackSide(int rotation) => rotation switch
     {
-        90 => "left",
-        180 => "up",
-        270 => "right",
-        _ => "down"
+        90 => "right",
+        180 => "down",
+        270 => "left",
+        _ => "up"
     };
 
     //--------draws the door or window as a gap in the wall it's on, from is the first square and to isn't included
