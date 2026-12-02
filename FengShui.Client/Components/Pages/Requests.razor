@@ -5,10 +5,8 @@
 
 <PageTitle>Requests · fengshui</PageTitle>
 
-<section class="shell">
-    <div class="hero">
-        <h1>Who needs you today</h1>
-    </div>
+<section>
+    <h1 class="page-title">My Client Requests</h1>
 
     @if (error != null)
     {
@@ -30,12 +28,7 @@
                         <h2>@first.ClientName</h2>
                     </div>
 
-                    <p class="quote">“@first.Quote”</p>
-
-                    @foreach (var note in client.Select(r => r.Note).Where(n => !string.IsNullOrWhiteSpace(n)).Distinct())
-                    {
-                        <p class="note">@note</p>
-                    }
+                    <p class="quote">“@Message(client)”</p>
 
                     <div class="room-rows">
                         @foreach (var request in client)
@@ -79,6 +72,26 @@
         {
             error = ex.Message;
         }
+    }
+
+    //---the most words a card shows, so a chatty client can't stretch their card
+    private const int MaxWords = 40;
+
+    //------what the client said and their note about the furniture, told as one message
+    private static string Message(IGrouping<int, ClientRequest> client)
+    {
+        var parts = client
+            .Select(r => r.Quote)
+            .Take(1)
+            .Concat(client.Select(r => r.Note).Distinct())
+            .Where(text => !string.IsNullOrWhiteSpace(text))
+            .Select(text => text!.Trim());
+
+        var words = string.Join(" ", parts).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        return words.Length <= MaxWords
+            ? string.Join(" ", words)
+            : string.Join(" ", words.Take(MaxWords)) + "…";
     }
 
     private static string Initial(string? name) =>
