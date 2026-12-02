@@ -55,6 +55,12 @@ public class FengShuiApiClient(HttpClient http, PlayerSession session)
         SendAsync<List<FurnitureType>>(HttpMethod.Get, "api/furnituretype");
 
     /// <summary>
+    /// where qi flows and gets stuck in a layout, without saving it
+    /// </summary>
+    public Task<QiFlow> GetQiFlowAsync(int roomId, int? requestId, List<Placement> placements) =>
+        SendAsync<QiFlow>(HttpMethod.Post, "api/layout/qiflow", new { roomId, requestId, placements });
+
+    /// <summary>
     /// scores a layout without saving it
     /// </summary>
     public Task<CheckResult> CheckAsync(int roomId, int? requestId, List<Placement> placements) =>

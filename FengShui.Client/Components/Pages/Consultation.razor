@@ -34,7 +34,7 @@ else
                         //------copies, because the loop variables change before the click happens
                         var c = col;
                         var r = row;
-                        <div class="cell" @onclick="() => SquareClicked(c, r)" @onmouseenter="() => DragOver(c, r)"></div>
+                        <div class="cell @QiClass(c, r)" @onclick="() => SquareClicked(c, r)" @onmouseenter="() => DragOver(c, r)"></div>
                     }
                 }
 
@@ -89,6 +89,13 @@ else
                         <span class="harmony-number">@result.Harmony</span><span class="harmony-out-of">/100</span>
                     </div>
                     <div class="harmony-bar"><span style="width: @(result.Harmony)%;"></span></div>
+
+                    @* ---explains the colours on the floor *@
+                    <p class="qi-key"><span class="qi-swatch qi-swatch-path"></span>The blue squares are the qi flow. It should run from the door to the window without stopping.</p>
+                    @if (qiStuck.Count > 0)
+                    {
+                        <p class="qi-key"><span class="qi-swatch qi-swatch-stuck"></span>The grey squares are corners the qi can't reach.</p>
+                    }
 
                     @if (result.Broken.Count == 0)
                     {
@@ -168,6 +175,14 @@ else
     private string? checkError;
     private bool checking;
     private bool saving;
+
+    //---the squares qi flows through and the ones it can't reach, sets because every square asks if it's in one
+    private HashSet<(int Col, int Row)> qiPath = new HashSet<(int Col, int Row)>();
+    private HashSet<(int Col, int Row)> qiStuck = new HashSet<(int Col, int Row)>();
+
+    //------colours a floor square by how qi moves through it after a check
+    private string QiClass(int col, int row) =>
+        qiPath.Contains((col, row)) ? "qi-path" : qiStuck.Contains((col, row)) ? "qi-stuck" : "";
 
     //------the layout this player saved for this request before, so coming back shows their work
     private int? savedLayoutId;
@@ -249,7 +264,14 @@ else
         checkError = null;
         try
         {
-            result = await Api.CheckAsync(room.Id, RequestId, editor.Pieces);
+            //------the score and the qi flow don't depend on each other, so both are asked for at once
+            var checkTask = Api.CheckAsync(room.Id, RequestId, editor.Pieces);
+            var qiTask = Api.GetQiFlowAsync(room.Id, RequestId, editor.Pieces);
+            result = await checkTask;
+            var qi = await qiTask;
+
+            qiPath = qi.Path.Select(s => (s.Col, s.Row)).ToHashSet();
+            qiStuck = qi.Stuck.Select(s => (s.Col, s.Row)).ToHashSet();
         }
         catch (ApiException ex)
         {
@@ -295,6 +317,8 @@ else
     {
         result = null;
         checkError = null;
+        qiPath.Clear();
+        qiStuck.Clear();
     }
 
     private void StopDragging() => dragging = false;
@@ -365,9 +389,11 @@ else
 
     //---the thick edge is the back of a piece (backrest, headboard, where you sit at a desk) and the piece faces away from it
     //------rotation 0 faces down the screen and each quarter turn goes round clockwise, the same as the api, so the back is the opposite side
-    //------no thick edge on the desk
+    //------only seats, beds and the like get a thick back edge, things like a plant or a rug don't have a back
+    private static readonly HashSet<string> NoBackEdge = new HashSet<string> { "desk", "bookshelf", "wardrobe", "lamp", "plant", "rug" };
+
     private static string BackClass(Placement piece) =>
-        piece.Furniture == "desk" ? "" : $"back-{BackSide(piece.Rotation)}";
+        NoBackEdge.Contains(piece.Furniture!) ? "" : $"back-{BackSide(piece.Rotation)}";
 
     private static string BackSide(int rotation) => rotation switch
     {
