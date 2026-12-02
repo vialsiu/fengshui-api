@@ -4,8 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!---a redirect just navigates instead of throwing an exception, so the sign-in redirects stay quiet-->
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <!---docker restores the project before the .razor files are copied in, so this makes sure blazor.web.js still gets published-->
+    <!---ref https://startdebugging.net/2026/11/fix-blazor-oninitializedasync-not-called-prerender-false-after-upgrading-to-dotnet-10/-->
     <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
   </PropertyGroup>
 

@@ -31,6 +31,7 @@ h1:focus { outline: none; }
 a { color: var(--ink); }
 
 /*------game pages: a full-width header, then the painting on the left and a cream page on the right */
+/*--ref https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout */
 .app-topbar { position: sticky; top: 0; z-index: 5; height: 72px; background: var(--header); border-bottom: 1px solid rgba(0, 0, 0, 0.08); padding: 0 28px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; }
 /*----the header's green is picked from the pine leaves in the painting, so its text and buttons are light */
 .app-topbar .brand-name, .app-topbar .hello { color: #fff; }
@@ -117,6 +118,7 @@ a { color: var(--ink); }
 .piece { position: absolute; border-radius: 3px; display: flex; align-items: center; justify-content: center; text-align: center; cursor: grab; color: rgba(31, 41, 55, 0.85); font-size: 12px; font-weight: 800; line-height: 1.1; overflow: hidden; border: 1px solid rgba(31, 41, 55, 0.25); }
 .piece-name { padding: 2px; pointer-events: none; }
 /*---while a piece is being dragged the pieces let the mouse through to the squares underneath */
+/*-----ref https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events */
 .board.is-dragging .piece { pointer-events: none; }
 .board.is-dragging { cursor: grabbing; }
 /*----the thick edge is the back of a piece, like a sofa's backrest or a bed's headboard */
@@ -125,6 +127,7 @@ a { color: var(--ink); }
 .back-left { border-left: 4px solid rgba(31, 41, 55, 0.55); }
 .back-right { border-right: 4px solid rgba(31, 41, 55, 0.55); }
 /*------a rug is flat, it always lies under the furniture and qi flows straight over it */
+/*---ref https://developer.mozilla.org/en-US/docs/Web/CSS/z-index */
 .piece { z-index: 1; }
 .piece.is-flat { z-index: 0; opacity: 0.85; border: none; }
 .piece.is-selected { z-index: 2; }

@@ -22,16 +22,17 @@ else
         </div>
     </div>
 
-    @* ------letting go of the mouse anywhere on the page finishes a drag, even outside the room *@
+    @* --------letting go of the mouse anywhere on the page finishes a drag, even outside the room *@
+    @* ----ref https://learn.microsoft.com/en-us/aspnet/core/blazor/components/event-handling *@
     <div class="room-body" @onmouseup="StopDragging" @onmouseleave="StopDragging">
         <div class="board-wrap">
-            @* ---the floor, one square is 25cm, the pieces sit on top of the squares *@
+            @* --the floor, one square is 25cm, the pieces sit on top of the squares *@
             <div class="board @(dragging ? "is-dragging" : "")" style="width: @Px(room.Cols)px; height: @Px(room.Rows)px; grid-template-columns: repeat(@room.Cols, @(Cell)px); grid-template-rows: repeat(@room.Rows, @(Cell)px);">
                 @for (var row = 1; row <= room.Rows; row++)
                 {
                     for (var col = 1; col <= room.Cols; col++)
                     {
-                        //------copies, because the loop variables change before the click happens
+                        //---------copies, because the loop variables change before the click happens
                         var c = col;
                         var r = row;
                         <div class="cell @QiClass(c, r)" @onclick="() => SquareClicked(c, r)" @onmouseenter="() => DragOver(c, r)"></div>
@@ -66,11 +67,11 @@ else
                         <button class="btn btn-green" type="button" @onclick="RemoveSelected">Put back</button>
                     </div>
                 }
-                @* ---always there, even with nothing selected *@
+                @* ------always there, even with nothing selected *@
                 <button class="btn btn-solid reset-btn" type="button" @onclick="ResetRoom">Put it back how they had it</button>
             </div>
 
-            @* ------the rules engine lives in the api, the page just sends the room and shows what comes back *@
+            @* --the rules engine lives in the api, the page just sends the room and shows what comes back *@
             <div class="tile tile-dark side-tile">
                 <div class="harmony-head">
                     <h2>Harmony</h2>
@@ -90,7 +91,7 @@ else
                     </div>
                     <div class="harmony-bar"><span style="width: @(result.Harmony)%;"></span></div>
 
-                    @* ---explains the colours on the floor *@
+                    @* ----explains the colours on the floor *@
                     <p class="qi-key"><span class="qi-swatch qi-swatch-path"></span>The blue squares are the qi flow. It should run from the door to the window without stopping.</p>
                     @if (qiStuck.Count > 0)
                     {
@@ -114,7 +115,7 @@ else
                         </ul>
                     }
 
-                    @* ------saving finishes the job, the report then compares it with how the client left the room *@
+                    @* --------saving finishes the job, the report then compares it with how the client left the room *@
                     <button class="btn btn-solid finish-btn" type="button" disabled="@saving" @onclick="FinishAsync">
                         @(saving ? "Saving…" : "Finish the consultation")
                     </button>
@@ -149,13 +150,13 @@ else
     /// <summary>the request from the url, like /room/1</summary>
     [Parameter] public int RequestId { get; set; }
 
-    //---the longest side of the room is drawn about 560px, so even a big room fits on a laptop screen
+    //-------the longest side of the room is drawn about 560px, so even a big room fits on a laptop screen
     private const int MaxBoard = 560;
     //------but a square is never smaller than 26px (still easy to click) or bigger than 40px
     private const int MinCell = 26;
     private const int MaxCell = 40;
 
-    //------one square on screen, small rooms get bigger squares than big rooms
+    //--one square on screen, small rooms get bigger squares than big rooms
     private int Cell => room == null ? MaxCell : Math.Clamp(MaxBoard / Math.Max(room.Cols, room.Rows), MinCell, MaxCell);
 
     private ClientRequest? request;
@@ -164,7 +165,7 @@ else
     private Placement? selected;
     private string? error;
 
-    //------while dragging, which square of the piece the mouse grabbed, so it moves with the mouse instead of jumping
+    //-------while dragging, which square of the piece the mouse grabbed, so it moves with the mouse instead of jumping
     private bool dragging;
     private int grabCol;
     private int grabRow;
@@ -176,15 +177,15 @@ else
     private bool checking;
     private bool saving;
 
-    //---the squares qi flows through and the ones it can't reach, sets because every square asks if it's in one
+    //-----the squares qi flows through and the ones it can't reach, sets because every square asks if it's in one
     private HashSet<(int Col, int Row)> qiPath = new HashSet<(int Col, int Row)>();
     private HashSet<(int Col, int Row)> qiStuck = new HashSet<(int Col, int Row)>();
 
-    //------colours a floor square by how qi moves through it after a check
+    //--colours a floor square by how qi moves through it after a check
     private string QiClass(int col, int row) =>
         qiPath.Contains((col, row)) ? "qi-path" : qiStuck.Contains((col, row)) ? "qi-stuck" : "";
 
-    //------the layout this player saved for this request before, so coming back shows their work
+    //----the layout this player saved for this request before, so coming back shows their work
     private int? savedLayoutId;
 
     protected override async Task OnInitializedAsync()
@@ -199,7 +200,8 @@ else
         try
         {
             request = await Api.GetRequestAsync(RequestId);
-            //------the room and the furniture sizes don't depend on each other, so both are asked for at once
+            //--the room and the furniture sizes don't depend on each other, so both are asked for at once
+            //---ref https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/#start-tasks-concurrently
             var roomTask = Api.GetRoomAsync(request.RoomId);
             var typesTask = Api.GetFurnitureTypesAsync();
             room = await roomTask;
@@ -207,7 +209,7 @@ else
 
             editor = new RoomEditor(room, types, request.Inventory, await StartPiecesAsync());
 
-            //---newest first, so the first one for this request is the latest save
+            //-------newest first, so the first one for this request is the latest save
             var saved = (await Api.GetMyLayoutsAsync()).FirstOrDefault(l => l.RequestId == RequestId);
             if (saved != null)
             {
@@ -221,7 +223,7 @@ else
         }
     }
 
-    //---a request without a starting layout just starts empty
+    //---------a request without a starting layout just starts empty
     private async Task<List<Placement>> StartPiecesAsync()
     {
         try
@@ -244,7 +246,7 @@ else
         grabRow = (int)(e.OffsetY / Cell);
     }
 
-    //------the pieces ignore the mouse while dragging (css), so the squares underneath still feel it
+    //-----the pieces ignore the mouse while dragging (css), so the squares underneath still feel it
     private void DragOver(int col, int row)
     {
         if (dragging && editor != null && selected != null)
@@ -254,7 +256,7 @@ else
         }
     }
 
-    //---sends the room to the api's rules engine, overlaps and other problems come back as readable errors
+    //------sends the room to the api's rules engine, overlaps and other problems come back as readable errors
     private async Task CheckAsync()
     {
         if (editor == null || room == null)
@@ -264,7 +266,8 @@ else
         checkError = null;
         try
         {
-            //------the score and the qi flow don't depend on each other, so both are asked for at once
+            //---the score and the qi flow don't depend on each other, so both are asked for at once
+            //------ref https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/#start-tasks-concurrently
             var checkTask = Api.CheckAsync(room.Id, RequestId, editor.Pieces);
             var qiTask = Api.GetQiFlowAsync(room.Id, RequestId, editor.Pieces);
             result = await checkTask;
@@ -284,7 +287,7 @@ else
         }
     }
 
-    //---saves the layout and opens its before and after report
+    //-------saves the layout and opens its before and after report
     private async Task FinishAsync()
     {
         if (editor == null || room == null)
@@ -294,7 +297,7 @@ else
         checkError = null;
         try
         {
-            //------the first finish saves a new layout, after that the same one is updated
+            //--the first finish saves a new layout, after that the same one is updated
             if (savedLayoutId == null)
                 savedLayoutId = (await Api.SaveLayoutAsync($"{room.Name} fixed", room.Id, RequestId, editor.Pieces)).Id;
             else
@@ -312,7 +315,7 @@ else
         }
     }
 
-    //------any move makes the last score out of date
+    //-------any move makes the last score out of date
     private void RoomChanged()
     {
         result = null;
@@ -323,14 +326,14 @@ else
 
     private void StopDragging() => dragging = false;
 
-    //---lets go of the piece where it is, so clicking a square doesn't move it any more
+    //----lets go of the piece where it is, so clicking a square doesn't move it any more
     private void Deselect()
     {
         selected = null;
         dragging = false;
     }
 
-    //------carries the piece in and sets it down in the first free space, already selected so it can be moved
+    //-------carries the piece in and sets it down in the first free space, already selected so it can be moved
     private void Place(string code)
     {
         if (editor == null)
@@ -348,7 +351,7 @@ else
         RoomChanged();
     }
 
-    //------a square was clicked or a piece was dropped on it: the selected piece moves there
+    //---------a square was clicked or a piece was dropped on it: the selected piece moves there
     private void SquareClicked(int col, int row)
     {
         if (editor != null && selected != null)
@@ -387,9 +390,9 @@ else
 
     private int Px(int squares) => squares * Cell;
 
-    //---the thick edge is the back of a piece (backrest, headboard, where you sit at a desk) and the piece faces away from it
-    //------rotation 0 faces down the screen and each quarter turn goes round clockwise, the same as the api, so the back is the opposite side
-    //------only seats, beds and the like get a thick back edge, things like a plant or a rug don't have a back
+    //-------the thick edge is the back of a piece (backrest, headboard, where you sit at a desk) and the piece faces away from it
+    //---rotation 0 faces down the screen and each quarter turn goes round clockwise, the same as the api, so the back is the opposite side
+    //--only seats, beds and the like get a thick back edge, things like a plant or a rug don't have a back
     private static readonly HashSet<string> NoBackEdge = new HashSet<string> { "desk", "bookshelf", "wardrobe", "lamp", "plant", "rug" };
 
     private static string BackClass(Placement piece) =>
@@ -403,7 +406,7 @@ else
         _ => "up"
     };
 
-    //--------draws the door or window as a gap in the wall it's on, from is the first square and to isn't included
+    //-------draws the door or window as a gap in the wall it's on, from is the first square and to isn't included
     private string OpeningStyle(Opening? opening)
     {
         if (opening == null || room == null)

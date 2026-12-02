@@ -9,6 +9,7 @@ namespace FengShui.Api.RulesEngine;
 /// <param name="Rule">the rule's wording</param>
 /// <param name="Weight">how much it counts towards harmony</param>
 /// <param name="Pieces">the furniture codes that break it</param>
+//----ref https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record
 public record RuleVerdict(Rule Rule, int Weight, IReadOnlyList<string> Pieces);
 
 /// <summary>

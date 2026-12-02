@@ -8,7 +8,7 @@ public class LayoutCheckDTO
 {
     /// <summary>id of the room</summary>
     public int RoomId { get; set; }
-    /// <summary>id of the request, so the client's kua and furniture count too</summary>
+    /// <summary>id of the request, so the client's concern and furniture count too</summary>
     public int? RequestId { get; set; }
     /// <summary>every piece and where it sits</summary>
     public List<PlacementDTO> Placements { get; set; } = new List<PlacementDTO>();
