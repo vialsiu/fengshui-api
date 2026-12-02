@@ -112,7 +112,6 @@ a { color: var(--ink); }
 /*---the walls are a shadow outside the floor, so the squares inside line up with the pieces exactly */
 .board { position: relative; display: grid; background: #fff; box-shadow: 0 0 0 5px var(--tile-dark); }
 .cell { border-right: 1px solid rgba(31, 41, 55, 0.06); border-bottom: 1px solid rgba(31, 41, 55, 0.06); cursor: pointer; }
-.cell:hover { background: rgba(203, 165, 183, 0.18); }
 .opening { position: absolute; }
 .opening-door { background: var(--cream); }
 .opening-window { background: #a9c4d6; }
