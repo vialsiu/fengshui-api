@@ -2,6 +2,7 @@ using FengShui.Api.Auth;
 using FengShui.Api.Data;
 using FengShui.Api.Repositories;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using FengShui.Api.Services;
 using FengShui.Api.RulesEngine;
@@ -43,7 +44,7 @@ public class Program
         //------the placement service is shared by saving, checking and qi flow
         builder.Services.AddScoped<IPlacementService, PlacementService>();
         //-----every rule check plus the checker that runs them
-        builder.Services.AddRulesEngine(); 
+        builder.Services.AddRulesEngine();
         //---the consultation report uses the rules engine, so it's registered after it
         builder.Services.AddScoped<IConsultationReporter, ConsultationReporter>();
         //--------api key login, the handler reads the X-Api-Key header on every request
@@ -53,8 +54,17 @@ public class Program
 
         var app = builder.Build();
 
-        //----only show the api docs while developing
-        if (app.Environment.IsDevelopment())
+        //-------a fresh clone or a new container has no database file, so make it and add the seed data
+        //---does nothing if the database is already up to date
+        //----ref https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying#apply-migrations-at-runtime
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<FengShuiContext>();
+            db.Database.Migrate();
+        }
+
+        //----the api docs show while developing, or anywhere ShowApiDocs is switched on (docker, azure)
+        if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("ShowApiDocs"))
         {
             app.MapOpenApi();
             //------scalar page at /scalar/v1, set up the same way as the comments api lab
