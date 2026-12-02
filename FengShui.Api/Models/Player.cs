@@ -1,4 +1,4 @@
-//----someone playing the game, they get an api key when they sign up
+﻿//----someone playing the game, they sign up with an email and password and get an api key
 namespace FengShui.Api.Models;
 
 /// <summary>
@@ -10,7 +10,11 @@ public class Player
     public int Id { get; set; }
     /// <summary>the name they go by</summary>
     public string Name { get; set; } = string.Empty;
-    /// <summary>the key they send in the X-Api-Key header</summary>
+    /// <summary>the email they log in with, stored lowercase, players from before logins existed have none</summary>
+    public string? Email { get; set; }
+    /// <summary>the hashed password, the real password is never stored</summary>
+    public string? PasswordHash { get; set; }
+    /// <summary>the key they send in the X-Api-Key header, a new one is made every time they log in</summary>
     public string ApiKey { get; set; } = string.Empty;
 
     //------one player has many rooms they made themselves

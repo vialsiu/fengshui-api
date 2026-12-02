@@ -1,7 +1,9 @@
 using FengShui.Api.Auth;
 using FengShui.Api.Data;
 using FengShui.Api.Repositories;
+using FengShui.Api.Models;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using FengShui.Api.Services;
@@ -47,6 +49,8 @@ public class Program
         builder.Services.AddRulesEngine();
         //---the consultation report uses the rules engine, so it's registered after it
         builder.Services.AddScoped<IConsultationReporter, ConsultationReporter>();
+        //------asp.net core's own password hasher, it salts and hashes so passwords are never stored as they were typed
+        builder.Services.AddSingleton<IPasswordHasher<Player>, PasswordHasher<Player>>();
         //--------api key login, the handler reads the X-Api-Key header on every request
         builder.Services.AddAuthentication(ApiKeyDefaults.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyDefaults.SchemeName, null);
