@@ -49,4 +49,15 @@ public class RuleCheckTests
 
         Assert.That(outcome.Applies, Is.False);
     }
+
+    [Test]
+    public void DeskSeesDoor_ChairFacingTheDoor_IsKept()
+    {
+        //------the chair is below the desk and turned to face up, towards declan's door on the top wall
+        var pieces = new List<Placement> { TestData.Put("desk", 9, 4), TestData.Put("chair", 10, 8, 180) };
+
+        var outcome = new DeskSeesDoorCheck().Check(Context(TestData.DeclansOffice(), pieces));
+
+        Assert.That(outcome, Is.EqualTo(RuleOutcome.Kept));
+    }
 }
