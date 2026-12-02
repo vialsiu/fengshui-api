@@ -1,0 +1,95 @@
+@page "/report/{LayoutId:int}"
+@inject FengShuiApiClient Api
+@inject PlayerSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Report · fengshui</PageTitle>
+
+@if (error != null)
+{
+    <p class="error">@error</p>
+}
+else if (report == null)
+{
+    <p class="muted">Loading the report…</p>
+}
+else
+{
+    <a class="room-back" href="requests">Back to requests</a>
+    <h1 class="page-title">@report.RoomName</h1>
+
+    <div class="report">
+        @* ---before and after, the api works out which rules got fixed *@
+        <div class="tile tile-dark report-scores">
+            <div>
+                <p class="report-label">When you arrived</p>
+                <span class="harmony-number">@report.StartHarmony</span><span class="harmony-out-of">/100</span>
+            </div>
+            <div>
+                <p class="report-label">Now</p>
+                <span class="harmony-number">@report.Harmony</span><span class="harmony-out-of">/100</span>
+            </div>
+        </div>
+
+        <div class="tile tile-dark side-tile">
+            <h2>What you fixed for @report.ClientName</h2>
+            @if (report.Fixed.Count == 0)
+            {
+                <p class="harmony-done">Nothing changed yet.</p>
+            }
+            else
+            {
+                <ul class="rules">
+                    @foreach (var rule in report.Fixed)
+                    {
+                        <li><strong>@rule.Title</strong><span>@rule.Why</span></li>
+                    }
+                </ul>
+            }
+        </div>
+
+        @if (report.StillBroken.Count > 0)
+        {
+            <div class="tile tile-dark side-tile">
+                <h2>Still to fix</h2>
+                <ul class="rules">
+                    @foreach (var rule in report.StillBroken)
+                    {
+                        <li><strong>@rule.Title</strong><span>@rule.Why</span></li>
+                    }
+                </ul>
+                @if (report.RequestId != null)
+                {
+                    <a class="btn btn-solid finish-btn" href="room/@report.RequestId">Back to the room</a>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>the saved layout from the url, like /report/6</summary>
+    [Parameter] public int LayoutId { get; set; }
+
+    private Report? report;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        if (!Session.IsSignedIn)
+        {
+            Nav.NavigateTo("login", replace: true);
+            return;
+        }
+
+        try
+        {
+            report = await Api.GetReportAsync(LayoutId);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

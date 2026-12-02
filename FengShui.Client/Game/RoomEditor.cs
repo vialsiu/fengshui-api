@@ -132,11 +132,16 @@ public class RoomEditor
     /// <summary>
     /// puts the room back the way the client left it
     /// </summary>
-    public void Reset()
+    public void Reset() => Load(start);
+
+    /// <summary>
+    /// puts pieces in the room, like the layout the player saved last time
+    /// </summary>
+    public void Load(IEnumerable<Placement> pieces)
     {
         Pieces.Clear();
-        //------copies, so moving pieces never changes the starting layout
-        Pieces.AddRange(start.Select(p => new Placement { Furniture = p.Furniture, Col = p.Col, Row = p.Row, Rotation = p.Rotation }));
+        //------copies, so moving pieces never changes the layout they came from
+        Pieces.AddRange(pieces.Select(p => new Placement { Furniture = p.Furniture, Col = p.Col, Row = p.Row, Rotation = p.Rotation }));
     }
 
     /// <summary>

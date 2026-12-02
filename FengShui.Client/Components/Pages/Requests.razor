@@ -34,8 +34,19 @@
                         @foreach (var request in client)
                         {
                             <div class="room-row">
-                                <div class="room-name">@request.RoomName</div>
-                                <a class="btn btn-solid" href="room/@request.Id">Open room</a>
+                                @if (savedLayouts.TryGetValue(request.Id, out var layoutId))
+                                {
+                                    <div class="room-name">@request.RoomName <span class="room-done">Done</span></div>
+                                    <div class="row">
+                                        <a class="btn btn-green" href="report/@layoutId">Report</a>
+                                        <a class="btn btn-solid" href="room/@request.Id">Open room</a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="room-name">@request.RoomName</div>
+                                    <a class="btn btn-solid" href="room/@request.Id">Open room</a>
+                                }
                             </div>
                         }
                     </div>
@@ -50,6 +61,9 @@
     private List<IGrouping<int, ClientRequest>>? clients;
     private string? error;
 
+    //------request id to the player's latest saved layout for it, so finished rooms show as done
+    private Dictionary<int, int> savedLayouts = new Dictionary<int, int>();
+
     protected override async Task OnInitializedAsync()
     {
         //------the api needs a key, so anyone not signed in goes to the sign-in page
@@ -63,6 +77,12 @@
         try
         {
             var requests = await Api.GetRequestsAsync();
+
+            //---newest first from the api, so the first layout for each request is the one to show
+            savedLayouts = (await Api.GetMyLayoutsAsync())
+                .Where(l => l.RequestId != null)
+                .GroupBy(l => l.RequestId!.Value)
+                .ToDictionary(g => g.Key, g => g.First().Id);
             clients = requests
                 .GroupBy(r => r.ClientId)
                 .OrderBy(g => g.First().ClientName)

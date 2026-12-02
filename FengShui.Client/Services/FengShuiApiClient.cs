@@ -67,13 +67,35 @@ public class FengShuiApiClient(HttpClient http, PlayerSession session)
         SendAsync<Layout>(HttpMethod.Post, "api/layout", new { name, roomId, requestId, placements });
 
     /// <summary>
+    /// every layout this player has saved, newest first
+    /// </summary>
+    public Task<List<Layout>> GetMyLayoutsAsync() =>
+        SendAsync<List<Layout>>(HttpMethod.Get, "api/layout");
+
+    /// <summary>
+    /// changes a layout this player saved before, the api answers 204 with nothing in it
+    /// </summary>
+    public async Task UpdateLayoutAsync(int id, string name, List<Placement> placements)
+    {
+        using var response = await SendRawAsync(HttpMethod.Put, $"api/layout/{id}", new { name, placements }, withKey: true);
+    }
+
+    /// <summary>
     /// the before and after report for a saved layout
     /// </summary>
     public Task<Report> GetReportAsync(int layoutId) =>
         SendAsync<Report>(HttpMethod.Get, $"api/layout/{layoutId}/report");
 
-    //---one place that builds the request, adds the key, sends it and turns failures into ApiExceptions (DRY)
+    //---sends a request and reads the json answer
     private async Task<T> SendAsync<T>(HttpMethod method, string url, object? body = null, bool withKey = true)
+    {
+        using var response = await SendRawAsync(method, url, body, withKey);
+        var result = await response.Content.ReadFromJsonAsync<T>();
+        return result ?? throw new ApiException(response.StatusCode, "The API sent back an empty answer.");
+    }
+
+    //---one place that builds the request, adds the key, sends it and turns failures into ApiExceptions (DRY)
+    private async Task<HttpResponseMessage> SendRawAsync(HttpMethod method, string url, object? body, bool withKey)
     {
         using var request = new HttpRequestMessage(method, url);
 
@@ -99,14 +121,14 @@ public class FengShuiApiClient(HttpClient http, PlayerSession session)
             throw new ApiException(HttpStatusCode.ServiceUnavailable, "Can't reach the FengShui API. Is it running?");
         }
 
-        using (response)
+        if (!response.IsSuccessStatusCode)
         {
-            if (!response.IsSuccessStatusCode)
-                throw new ApiException(response.StatusCode, await ReadErrorAsync(response));
-
-            var result = await response.Content.ReadFromJsonAsync<T>();
-            return result ?? throw new ApiException(response.StatusCode, "The API sent back an empty answer.");
+            var message = await ReadErrorAsync(response);
+            response.Dispose();
+            throw new ApiException(response.StatusCode, message);
         }
+
+        return response;
     }
 
     //--------the api sends short plain-text reasons for 400s, everything else gets a friendly line

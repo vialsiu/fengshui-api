@@ -112,7 +112,6 @@ a { color: var(--ink); }
 /*---the walls are a shadow outside the floor, so the squares inside line up with the pieces exactly */
 .board { position: relative; display: grid; background: #fff; box-shadow: 0 0 0 5px var(--tile-dark); }
 .cell { border-right: 1px solid rgba(31, 41, 55, 0.06); border-bottom: 1px solid rgba(31, 41, 55, 0.06); cursor: pointer; }
-.cell:hover { background: rgba(203, 165, 183, 0.18); }
 .opening { position: absolute; }
 .opening-door { background: var(--cream); }
 .opening-window { background: #a9c4d6; }
@@ -121,13 +120,17 @@ a { color: var(--ink); }
 /*---while a piece is being dragged the pieces let the mouse through to the squares underneath */
 .board.is-dragging .piece { pointer-events: none; }
 .board.is-dragging { cursor: grabbing; }
-/*----a thick edge shows which way a piece faces, the bed's headboard is at the back */
-.front-down { border-bottom: 4px solid rgba(31, 41, 55, 0.55); }
-.front-up { border-top: 4px solid rgba(31, 41, 55, 0.55); }
-.front-left { border-left: 4px solid rgba(31, 41, 55, 0.55); }
-.front-right { border-right: 4px solid rgba(31, 41, 55, 0.55); }
-.is-flat { opacity: 0.7; border-style: dotted; }
-.is-selected { outline: 3px solid var(--mauve-dark); outline-offset: 1px; z-index: 2; }
+/*----the thick edge is the back of a piece, like a sofa's backrest or a bed's headboard */
+.back-down { border-bottom: 4px solid rgba(31, 41, 55, 0.55); }
+.back-up { border-top: 4px solid rgba(31, 41, 55, 0.55); }
+.back-left { border-left: 4px solid rgba(31, 41, 55, 0.55); }
+.back-right { border-right: 4px solid rgba(31, 41, 55, 0.55); }
+/*------a rug is flat, it always lies under the furniture and qi flows straight over it */
+.piece { z-index: 1; }
+.piece.is-flat { z-index: 0; opacity: 0.85; border-style: dotted; }
+.piece.is-selected { z-index: 2; }
+.piece.is-flat.is-selected { z-index: 0; }
+.is-selected { outline: 3px solid var(--mauve-dark); outline-offset: 1px; }
 /*------each feng shui element gets its own soft colour */
 .el-wood { background: #c5cfae; }
 .el-fire { background: #e3b8a8; }
@@ -158,6 +161,15 @@ a { color: var(--ink); }
 .rules strong { font-size: 13px; }
 .rules span { opacity: 0.78; }
 .error-light { color: #f2b8b0; }
+/*---a small "done" next to rooms the player has finished */
+.room-done { margin-left: 8px; font-size: 11px; font-weight: 800; color: #c5cfae; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/*------finish button and the report page */
+.finish-btn { margin-top: 14px; width: 100%; }
+.report { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+.report-scores { display: flex; align-items: center; gap: 28px; }
+.report-label { margin: 0 0 6px; font-size: 12px; font-weight: 700; opacity: 0.75; }
+
 /*------sign in and create account, copied from my chilldog project so they look the same */
 .auth-page { min-height: 100vh; background: #ffffff; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 .auth-split { display: grid; grid-template-columns: 20% 80%; min-height: 100vh; }
