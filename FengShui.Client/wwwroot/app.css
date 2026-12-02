@@ -103,6 +103,44 @@ a { color: var(--ink); }
     .clients { grid-template-columns: 1fr; }
 }
 
+/*------the room page: the floor on the left, the selected piece and their furniture on the right */
+.room-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.room-client { margin: 0 0 4px; font-size: 13px; font-weight: 750; color: var(--ink-soft); }
+.room-body { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+.board-wrap { display: flex; flex-direction: column; gap: 12px; padding: 5px; }
+/*---the walls are a shadow outside the floor, so the squares inside line up with the pieces exactly */
+.board { position: relative; display: grid; background: #fff; box-shadow: 0 0 0 5px var(--tile-dark); }
+.cell { border-right: 1px solid rgba(31, 41, 55, 0.06); border-bottom: 1px solid rgba(31, 41, 55, 0.06); cursor: pointer; }
+.cell:hover { background: rgba(203, 165, 183, 0.18); }
+.opening { position: absolute; }
+.opening-door { background: var(--cream); }
+.opening-window { background: #a9c4d6; }
+.piece { position: absolute; border-radius: 3px; display: flex; align-items: center; justify-content: center; text-align: center; cursor: grab; color: rgba(31, 41, 55, 0.85); font-size: 12px; font-weight: 800; line-height: 1.1; overflow: hidden; border: 1px solid rgba(31, 41, 55, 0.25); }
+.piece-name { padding: 2px; pointer-events: none; }
+/*---while a piece is being dragged the pieces let the mouse through to the squares underneath */
+.board.is-dragging .piece { pointer-events: none; }
+.board.is-dragging { cursor: grabbing; }
+/*----a thick edge shows which way a piece faces, the bed's headboard is at the back */
+.front-down { border-bottom: 4px solid rgba(31, 41, 55, 0.55); }
+.front-up { border-top: 4px solid rgba(31, 41, 55, 0.55); }
+.front-left { border-left: 4px solid rgba(31, 41, 55, 0.55); }
+.front-right { border-right: 4px solid rgba(31, 41, 55, 0.55); }
+.is-flat { opacity: 0.7; border-style: dotted; }
+.is-selected { outline: 3px solid var(--mauve-dark); outline-offset: 1px; z-index: 2; }
+/*------each feng shui element gets its own soft colour */
+.el-wood { background: #c5cfae; }
+.el-fire { background: #e3b8a8; }
+.el-earth { background: #e4d3b0; }
+.el-metal { background: #d6d8da; }
+.el-water { background: #b9cbd8; }
+.side { flex: 1; min-width: 260px; max-width: 380px; display: flex; flex-direction: column; gap: 14px; }
+.side-tile h2 { margin: 0 0 12px; font-size: 15px; }
+.stock { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.stock-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); font-size: 13px; font-weight: 700; }
+.stock-count { font-size: 12px; opacity: 0.7; font-weight: 650; }
+.tile-dark .btn-ghost { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.18); color: #fff; }
+.tile-dark .btn-ghost:disabled { opacity: 0.35; }
+
 /*------sign in and create account, copied from my chilldog project so they look the same */
 .auth-page { min-height: 100vh; background: #ffffff; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 .auth-split { display: grid; grid-template-columns: 20% 80%; min-height: 100vh; }
