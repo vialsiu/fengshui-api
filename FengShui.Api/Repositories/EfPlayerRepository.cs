@@ -17,4 +17,10 @@ public class EfPlayerRepository(FengShuiContext context)
     {
         return await Set.FirstOrDefaultAsync(p => p.ApiKey == apiKey);
     }
+
+    /// <inheritdoc />
+    public async Task<Player?> GetByEmailAsync(string email)
+    {
+        return await Set.FirstOrDefaultAsync(p => p.Email == email);
+    }
 }
