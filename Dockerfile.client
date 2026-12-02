@@ -1,0 +1,21 @@
+#---the game (blazor client) in its own image, built the same two-stage way as the api's Dockerfile
+#----ref https://learn.microsoft.com/en-us/dotnet/core/docker/build-container
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+#------restore on its own first so docker can cache it
+COPY FengShui.Client/FengShui.Client.csproj FengShui.Client/
+RUN dotnet restore FengShui.Client/FengShui.Client.csproj
+
+COPY FengShui.Client/ FengShui.Client/
+RUN dotnet publish FengShui.Client/FengShui.Client.csproj -c Release -o /app/publish --no-restore
+
+#---only the runtime in the final image
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app/publish .
+USER $APP_UID
+
+#--------the api's address comes in as FengShuiApi__BaseUrl when the container starts, so the image works with any api
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "FengShui.Client.dll"]

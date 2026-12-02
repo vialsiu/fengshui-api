@@ -4,7 +4,7 @@ Feng shui room-fixing game built on an ASP.NET Core Web API. You play a feng shu
 
 There are three projects in the solution. `FengShui.Api` is the Web API (.NET 10, EF Core, SQLite), `FengShui.Client` is a Blazor game that only talks to the API over HTTP, and `FengShui.UnitTests` has the NUnit tests. There's also a Postman collection in `Postman/`.
 
-The API is live at https://fengshui-api.politehill-a2d111a6.norwayeast.azurecontainerapps.io/scalar/v1
+You can play it at https://fengshui-game.politehill-a2d111a6.norwayeast.azurecontainerapps.io and the API docs are at https://fengshui-api.politehill-a2d111a6.norwayeast.azurecontainerapps.io/scalar/v1
 
 The API has full CRUD for players, clients, rooms, furniture types, rules, requests and layouts. Players sign up with an email and password (hashed with ASP.NET Core's `PasswordHasher`) and every login gives them a fresh API key, which goes in the `X-Api-Key` header. There's an admin role too, for changing the game's data.
 
@@ -41,12 +41,20 @@ The Azure for Students subscription had a few limits I had to work around. It on
 ```
 az acr login --name cace9c8c6e2facr
 docker build -t fengshui-api .
-docker tag fengshui-api cace9c8c6e2facr.azurecr.io/fengshui-api:v2
-docker push cace9c8c6e2facr.azurecr.io/fengshui-api:v2
-az containerapp update --name fengshui-api --resource-group fengshui-rg --image cace9c8c6e2facr.azurecr.io/fengshui-api:v2
+docker tag fengshui-api cace9c8c6e2facr.azurecr.io/fengshui-api:v3
+docker push cace9c8c6e2facr.azurecr.io/fengshui-api:v3
+az containerapp update --name fengshui-api --resource-group fengshui-rg --image cace9c8c6e2facr.azurecr.io/fengshui-api:v3
 ```
 
 The app pulls the image with the registry's username and password, because that kind of environment doesn't support managed identity.
+
+The game runs as a second container app from `Dockerfile.client`, also with one replica, since Blazor Server keeps each player's game in the server's memory. It gets the API's address from a `FengShuiApi__BaseUrl` environment variable:
+
+```
+docker build -f Dockerfile.client -t fengshui-client .
+docker tag fengshui-client cace9c8c6e2facr.azurecr.io/fengshui-client:v1
+docker push cace9c8c6e2facr.azurecr.io/fengshui-client:v1
+```
 
 ## Playing
 
