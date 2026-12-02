@@ -21,8 +21,6 @@ public static class RuleCodes
     //-----study
     /// <summary>the desk can see the door</summary>
     public const string DeskSeesDoor = "desk_sees_door";
-    /// <summary>desk in the knowledge area</summary>
-    public const string DeskKnowledge = "desk_knowledge";
 
     //----living room
     /// <summary>sofa back against a wall</summary>
@@ -37,9 +35,8 @@ public static class RuleCodes
     public const string QiReachesWindow = "qi_reaches_window";
     /// <summary>no corners qi can't reach</summary>
     public const string NoStuckCorners = "no_stuck_corners";
-    /// <summary>a plant in the wealth area</summary>
-    public const string PlantWealth = "plant_wealth";
-    
+
+
     //---a set makes "is this a real code?" a quick lookup
     //--ref https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1
     /// <summary>
@@ -48,8 +45,8 @@ public static class RuleCodes
     public static readonly IReadOnlySet<string> All = new HashSet<string>
     {
         Coffin, BedSeesDoor, BedSolidWall, BedUnderWindow, MirrorFacesBed,
-        DeskSeesDoor, DeskKnowledge,
+        DeskSeesDoor,
         SofaSolidWall, SofaSeesDoor,
-        DoorClear, QiReachesWindow, NoStuckCorners, PlantWealth
+        DoorClear, QiReachesWindow, NoStuckCorners
     };
 }

@@ -41,20 +41,6 @@ public static class TestData
     }
 
     /// <summary>
-    /// the twins' bedroom, door on the left wall so the bagua is turned
-    /// </summary>
-    public static Room TwinsBedroom()
-    {
-        return new Room
-        {
-            Id = 2, Name = "The twins' bedroom", Kind = RoomKind.Bedroom, Cols = 16, Rows = 16,
-            DoorWall = Wall.Left, DoorFrom = 11, DoorTo = 15,
-            WindowWall = Wall.Right, WindowFrom = 4, WindowTo = 10,
-            NorthWall = Wall.Right
-        };
-    }
-
-    /// <summary>
     /// declan's home office, door on the top wall
     /// </summary>
     public static Room DeclansOffice()

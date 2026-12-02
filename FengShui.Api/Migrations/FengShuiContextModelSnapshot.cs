@@ -1144,16 +1144,6 @@ namespace FengShui.Api.Migrations
                         },
                         new
                         {
-                            Id = 7,
-                            Category = "Room",
-                            Code = "desk_knowledge",
-                            RoomKind = "Study",
-                            Severity = "Tip",
-                            Title = "Desk in the knowledge area",
-                            Why = "The knowledge area of the bagua is about study and self growth, the best place to learn."
-                        },
-                        new
-                        {
                             Id = 8,
                             Category = "Room",
                             Code = "sofa_solid_wall",
@@ -1198,15 +1188,6 @@ namespace FengShui.Api.Migrations
                             Severity = "Tip",
                             Title = "No stuck corners",
                             Why = "Spaces that qi can't reach go stale, and stale energy builds up as stress."
-                        },
-                        new
-                        {
-                            Id = 13,
-                            Category = "General",
-                            Code = "plant_wealth",
-                            Severity = "Tip",
-                            Title = "A plant in the wealth area",
-                            Why = "Healthy plants are wood energy, and wood feeds growth in the wealth corner."
                         });
                 });
 

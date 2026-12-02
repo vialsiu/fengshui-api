@@ -100,17 +100,6 @@ public abstract class RuleCheck : IRuleCheck
     }
 
     /// <summary>
-    /// the square in the middle of a piece, used to say which bagua area it's in
-    /// </summary>
-    /// <param name="placement">the piece</param>
-    /// <returns>the middle square</returns>
-    protected static (int Col, int Row) CentreSquare(Placement placement)
-    {
-        var (width, height) = Geometry.Size(placement.FurnitureType, placement.Rotation);
-        return (placement.Col + (width - 1) / 2, placement.Row + (height - 1) / 2);
-    }
-
-    /// <summary>
     /// true if the door is somewhere in front of the piece, so whoever's using it can see who comes in
     /// </summary>
     /// <param name="room">the room</param>
