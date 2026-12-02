@@ -17,7 +17,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "//---sign-up is the only request that works with no key, and the only time the key comes back",
+                  "//---sign-up and log-in are the only requests that work with no key, both send a key back",
                   "pm.test(\"player is created\", () => pm.response.to.have.status(201));",
                   "",
                   "const player = pm.response.json();",
@@ -25,7 +25,8 @@
                   "",
                   "//------saved so every request after this one is sent as this player",
                   "pm.collectionVariables.set(\"playerKey\", player.apiKey);",
-                  "pm.collectionVariables.set(\"playerId\", player.id);"
+                  "pm.collectionVariables.set(\"playerId\", player.id);",
+                  "pm.collectionVariables.set(\"playerEmail\", player.email);"
                 ]
               }
             }
@@ -38,7 +39,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \"name\": \"Sofia\" }",
+              "raw": "{ \"name\": \"Sofia\", \"email\": \"sofia{{$timestamp}}@fengshui.test\", \"password\": \"Harmony-2026\" }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -54,6 +55,137 @@
                 "api",
                 "player"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Log in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"logged in\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const player = pm.response.json();",
+                  "//----every login makes a new key, so the one from sign-up stops working",
+                  "pm.test(\"a fresh key comes back\", () => pm.expect(player.apiKey).to.not.eql(pm.collectionVariables.get(\"playerKey\")));",
+                  "pm.collectionVariables.set(\"playerKey\", player.apiKey);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/player/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "player",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{playerEmail}}\", \"password\": \"Harmony-2026\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Log in with the wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"a wrong password means 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/player/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "player",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{playerEmail}}\", \"password\": \"Wrong-Password-1\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up with a weak password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"a weak password is rejected\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"it says what's missing\", () => pm.expect(pm.response.text()).to.include(\"symbol\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/player",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "player"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Sofia\", \"email\": \"weak{{$timestamp}}@fengshui.test\", \"password\": \"Harmony2026\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []
@@ -884,6 +1016,10 @@
     },
     {
       "key": "playerId",
+      "value": ""
+    },
+    {
+      "key": "playerEmail",
       "value": ""
     },
     {

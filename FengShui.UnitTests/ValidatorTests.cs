@@ -54,4 +54,13 @@ public class ValidatorTests
 
         Assert.That(RequestValidator.Validate(dto), Does.Contain("more than once"));
     }
+
+    [Test]
+    public void PlayerValidator_PasswordWithoutSymbol_IsRejected()
+    {
+        //------long enough with upper, lower and a number, but no symbol
+        var dto = new PlayerCreateDTO { Name = "Sofia", Email = "sofia@fengshui.test", Password = "Harmony2026" };
+
+        Assert.That(PlayerValidator.Validate(dto), Does.Contain("symbol"));
+    }
 }

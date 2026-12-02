@@ -42,6 +42,8 @@ public class FengShuiContext(DbContextOptions<FengShuiContext> options) : DbCont
         modelBuilder.Entity<FurnitureType>().HasIndex(f => f.Code).IsUnique();
         modelBuilder.Entity<Rule>().HasIndex(r => r.Code).IsUnique();
         modelBuilder.Entity<Player>().HasIndex(p => p.ApiKey).IsUnique();
+        //----one account per email, sqlite lets old players without an email share the empty value
+        modelBuilder.Entity<Player>().HasIndex(p => p.Email).IsUnique();
 
         //-------a client can only list each kind of furniture once per request
         modelBuilder.Entity<InventoryItem>()
