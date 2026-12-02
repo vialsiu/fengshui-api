@@ -1,0 +1,12 @@
+@page "/"
+@inject PlayerSession Session
+@inject NavigationManager Nav
+
+@code {
+    //---there's no start page, signed-in players go to their requests and everyone else signs in
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        Nav.NavigateTo(Session.IsSignedIn ? "requests" : "login", replace: true);
+    }
+}

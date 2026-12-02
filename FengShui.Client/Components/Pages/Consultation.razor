@@ -1,0 +1,345 @@
+@page "/room/{RequestId:int}"
+@inject FengShuiApiClient Api
+@inject PlayerSession Session
+@inject NavigationManager Nav
+
+<PageTitle>@(room?.Name ?? "Room") · fengshui</PageTitle>
+
+@if (error != null)
+{
+    <p class="error">@error</p>
+}
+else if (editor == null || request == null || room == null)
+{
+    <p class="muted">Loading the room…</p>
+}
+else
+{
+    <div class="room-head">
+        <div>
+            <a class="room-back" href="requests">← Back to requests</a>
+            <h1 class="page-title">@room.Name</h1>
+        </div>
+    </div>
+
+    @* ------letting go of the mouse anywhere on the page finishes a drag, even outside the room *@
+    <div class="room-body" @onmouseup="StopDragging" @onmouseleave="StopDragging">
+        <div class="board-wrap">
+            @* ---the floor, one square is 25cm, the pieces sit on top of the squares *@
+            <div class="board @(dragging ? "is-dragging" : "")" style="width: @Px(room.Cols)px; height: @Px(room.Rows)px; grid-template-columns: repeat(@room.Cols, @(Cell)px); grid-template-rows: repeat(@room.Rows, @(Cell)px);">
+                @for (var row = 1; row <= room.Rows; row++)
+                {
+                    for (var col = 1; col <= room.Cols; col++)
+                    {
+                        //------copies, because the loop variables change before the click happens
+                        var c = col;
+                        var r = row;
+                        <div class="cell" @onclick="() => SquareClicked(c, r)" @onmouseenter="() => DragOver(c, r)"></div>
+                    }
+                }
+
+                <span class="opening opening-door" style="@OpeningStyle(room.Door)" title="door"></span>
+                <span class="opening opening-window" style="@OpeningStyle(room.Window)" title="window"></span>
+
+                @foreach (var piece in editor.Pieces)
+                {
+                    var type = editor.TypeOf(piece.Furniture!);
+                    var (width, height) = editor.SizeOf(piece);
+                    <div class="piece el-@type.Element front-@Facing(piece.Rotation) @(piece == selected ? "is-selected" : "") @(type.IsFlat ? "is-flat" : "")"
+                         style="left: @Px(piece.Col - 1)px; top: @Px(piece.Row - 1)px; width: @Px(width)px; height: @Px(height)px;"
+                         title="@type.Name"
+                         @onmousedown="e => StartDragging(piece, e)">
+                        <span class="piece-name">@type.Name</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <aside class="side">
+            <div class="tile tile-dark side-tile">
+                <h2>@(selected == null ? "Nothing selected" : editor.TypeOf(selected.Furniture!).Name)</h2>
+                @if (selected != null)
+                {
+                    <div class="row">
+                        <button class="btn btn-green" type="button" @onclick="Deselect">Drop</button>
+                        <button class="btn btn-green" type="button" @onclick="RotateSelected">Turn</button>
+                        <button class="btn btn-green" type="button" @onclick="RemoveSelected">Put back</button>
+                    </div>
+                }
+                @* ---always there, even with nothing selected *@
+                <button class="btn btn-solid reset-btn" type="button" @onclick="ResetRoom">Put it back how they had it</button>
+            </div>
+
+            @* ------the rules engine lives in the api, the page just sends the room and shows what comes back *@
+            <div class="tile tile-dark side-tile">
+                <div class="harmony-head">
+                    <h2>Harmony</h2>
+                    <button class="btn btn-solid" type="button" disabled="@checking" @onclick="CheckAsync">
+                        @(checking ? "Checking…" : "Check harmony")
+                    </button>
+                </div>
+
+                @if (checkError != null)
+                {
+                    <p class="error error-light">@checkError</p>
+                }
+                else if (result != null)
+                {
+                    <div class="harmony-score">
+                        <span class="harmony-number">@result.Harmony</span><span class="harmony-out-of">/100</span>
+                    </div>
+                    <div class="harmony-bar"><span style="width: @(result.Harmony)%;"></span></div>
+
+                    @if (result.Broken.Count == 0)
+                    {
+                        <p class="harmony-done">Every rule is kept. The room is in harmony.</p>
+                    }
+                    else
+                    {
+                        <ul class="rules">
+                            @foreach (var rule in result.Broken)
+                            {
+                                <li>
+                                    <strong>@rule.Title</strong>
+                                    <span>@rule.Why</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+            </div>
+        </aside>
+
+        <aside class="side">
+            <div class="tile tile-dark side-tile">
+                <h2>Their furniture</h2>
+                <ul class="stock">
+                    @foreach (var code in editor.OwnedCodes())
+                    {
+                        var left = editor.Remaining(code);
+                        <li class="stock-row">
+                            <span>@editor.TypeOf(code).Name</span>
+                            <span class="stock-count">@left of @editor.Owned(code) left</span>
+                            <button class="btn btn-green" type="button" disabled="@(left == 0)" @onclick="() => Place(code)">Place</button>
+                        </li>
+                    }
+                </ul>
+                @if (placeError != null)
+                {
+                    <p class="error">@placeError</p>
+                }
+            </div>
+        </aside>
+    </div>
+}
+
+@code {
+    /// <summary>the request from the url, like /room/1</summary>
+    [Parameter] public int RequestId { get; set; }
+
+    //---the room is drawn as big as fits about 720px, but a square never goes over 44px
+    private const int MaxBoard = 720;
+    private const int MaxCell = 44;
+
+    //------one square on screen, small rooms get bigger squares than big rooms
+    private int Cell => room == null ? MaxCell : Math.Min(MaxCell, MaxBoard / Math.Max(room.Cols, room.Rows));
+
+    private ClientRequest? request;
+    private Room? room;
+    private RoomEditor? editor;
+    private Placement? selected;
+    private string? error;
+
+    //------while dragging, which square of the piece the mouse grabbed, so it moves with the mouse instead of jumping
+    private bool dragging;
+    private int grabCol;
+    private int grabRow;
+    private string? placeError;
+
+    //------the last check, cleared whenever the room changes so an old score is never shown for a new layout
+    private CheckResult? result;
+    private string? checkError;
+    private bool checking;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        if (!Session.IsSignedIn)
+        {
+            Nav.NavigateTo("login", replace: true);
+            return;
+        }
+
+        try
+        {
+            request = await Api.GetRequestAsync(RequestId);
+            //------the room and the furniture sizes don't depend on each other, so both are asked for at once
+            var roomTask = Api.GetRoomAsync(request.RoomId);
+            var typesTask = Api.GetFurnitureTypesAsync();
+            room = await roomTask;
+            var types = await typesTask;
+
+            editor = new RoomEditor(room, types, request.Inventory, await StartPiecesAsync());
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    //---a request without a starting layout just starts empty
+    private async Task<List<Placement>> StartPiecesAsync()
+    {
+        try
+        {
+            return (await Api.GetStartLayoutAsync(RequestId)).Placements;
+        }
+        catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return new List<Placement>();
+        }
+    }
+
+    //---pressing on a piece selects it and starts a drag, offset is measured from the piece's own corner
+    private void StartDragging(Placement piece, MouseEventArgs e)
+    {
+        selected = piece;
+        placeError = null;
+        dragging = true;
+        grabCol = (int)(e.OffsetX / Cell);
+        grabRow = (int)(e.OffsetY / Cell);
+    }
+
+    //------the pieces ignore the mouse while dragging (css), so the squares underneath still feel it
+    private void DragOver(int col, int row)
+    {
+        if (dragging && editor != null && selected != null)
+        {
+            editor.MoveTo(selected, col - grabCol, row - grabRow);
+            RoomChanged();
+        }
+    }
+
+    //---sends the room to the api's rules engine, overlaps and other problems come back as readable errors
+    private async Task CheckAsync()
+    {
+        if (editor == null || room == null)
+            return;
+
+        checking = true;
+        checkError = null;
+        try
+        {
+            result = await Api.CheckAsync(room.Id, RequestId, editor.Pieces);
+        }
+        catch (ApiException ex)
+        {
+            result = null;
+            checkError = ex.Message;
+        }
+        finally
+        {
+            checking = false;
+        }
+    }
+
+    //------any move makes the last score out of date
+    private void RoomChanged()
+    {
+        result = null;
+        checkError = null;
+    }
+
+    private void StopDragging() => dragging = false;
+
+    //---lets go of the piece where it is, so clicking a square doesn't move it any more
+    private void Deselect()
+    {
+        selected = null;
+        dragging = false;
+    }
+
+    //------carries the piece in and sets it down in the first free space, already selected so it can be moved
+    private void Place(string code)
+    {
+        if (editor == null)
+            return;
+
+        var piece = editor.AddWhereItFits(code);
+        if (piece == null)
+        {
+            placeError = $"There's no free space big enough for the {editor.TypeOf(code).Name.ToLowerInvariant()}. Move something first.";
+            return;
+        }
+
+        selected = piece;
+        placeError = null;
+        RoomChanged();
+    }
+
+    //------a square was clicked or a piece was dropped on it: the selected piece moves there
+    private void SquareClicked(int col, int row)
+    {
+        if (editor != null && selected != null)
+        {
+            editor.MoveTo(selected, col, row);
+            RoomChanged();
+        }
+    }
+
+    private void RotateSelected()
+    {
+        if (editor != null && selected != null)
+        {
+            editor.Rotate(selected);
+            RoomChanged();
+        }
+    }
+
+    private void RemoveSelected()
+    {
+        if (editor != null && selected != null)
+        {
+            editor.Remove(selected);
+            selected = null;
+            RoomChanged();
+        }
+    }
+
+    private void ResetRoom()
+    {
+        editor?.Reset();
+        selected = null;
+        placeError = null;
+        RoomChanged();
+    }
+
+    private int Px(int squares) => squares * Cell;
+
+    //---rotation 0 faces down the screen, then each quarter turn goes round clockwise, the same as the api
+    private static string Facing(int rotation) => rotation switch
+    {
+        90 => "left",
+        180 => "up",
+        270 => "right",
+        _ => "down"
+    };
+
+    //--------draws the door or window as a gap in the wall it's on, from is the first square and to isn't included
+    private string OpeningStyle(Opening? opening)
+    {
+        if (opening == null || room == null)
+            return "display: none;";
+
+        var start = Px(opening.From - 1);
+        var length = Px(opening.To - opening.From);
+
+        return opening.Wall switch
+        {
+            "top" => $"left: {start}px; top: -5px; width: {length}px; height: 5px;",
+            "bottom" => $"left: {start}px; top: {Px(room.Rows)}px; width: {length}px; height: 5px;",
+            "left" => $"left: -5px; top: {start}px; width: 5px; height: {length}px;",
+            _ => $"left: {Px(room.Cols)}px; top: {start}px; width: 5px; height: {length}px;"
+        };
+    }
+}

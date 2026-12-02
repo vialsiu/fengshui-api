@@ -1,0 +1,99 @@
+@page "/requests"
+@inject FengShuiApiClient Api
+@inject PlayerSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Requests · fengshui</PageTitle>
+
+<section>
+    <h1 class="page-title">My Client Requests</h1>
+
+    @if (error != null)
+    {
+        <p class="error">@error</p>
+    }
+    else if (clients == null)
+    {
+        <p class="muted">Loading requests…</p>
+    }
+    else
+    {
+        <div class="clients">
+            @foreach (var client in clients)
+            {
+                var first = client.First();
+                <section class="tile tile-dark client">
+                    <div class="row">
+                        <span class="avatar" aria-hidden="true">@Initial(first.ClientName)</span>
+                        <h2>@first.ClientName</h2>
+                    </div>
+
+                    <p class="quote">“@Message(client)”</p>
+
+                    <div class="room-rows">
+                        @foreach (var request in client)
+                        {
+                            <div class="room-row">
+                                <div class="room-name">@request.RoomName</div>
+                                <a class="btn btn-solid" href="room/@request.Id">Open room</a>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    //------one group per client, because a client can ask for more than one room
+    private List<IGrouping<int, ClientRequest>>? clients;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        //------the api needs a key, so anyone not signed in goes to the sign-in page
+        await Session.LoadAsync();
+        if (!Session.IsSignedIn)
+        {
+            Nav.NavigateTo("login", replace: true);
+            return;
+        }
+
+        try
+        {
+            var requests = await Api.GetRequestsAsync();
+            clients = requests
+                .GroupBy(r => r.ClientId)
+                .OrderBy(g => g.First().ClientName)
+                .ToList();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    //---the most words a card shows, so a chatty client can't stretch their card
+    private const int MaxWords = 40;
+
+    //------what the client said and their note about the furniture, told as one message
+    private static string Message(IGrouping<int, ClientRequest> client)
+    {
+        var parts = client
+            .Select(r => r.Quote)
+            .Take(1)
+            .Concat(client.Select(r => r.Note).Distinct())
+            .Where(text => !string.IsNullOrWhiteSpace(text))
+            .Select(text => text!.Trim());
+
+        var words = string.Join(" ", parts).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        return words.Length <= MaxWords
+            ? string.Join(" ", words)
+            : string.Join(" ", words.Take(MaxWords)) + "…";
+    }
+
+    private static string Initial(string? name) =>
+        string.IsNullOrEmpty(name) ? "?" : name[..1];
+}

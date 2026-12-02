@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="icon" type="image/png" href="images/lotus.png" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["FengShui.Client.styles.css"]" />
+    <ImportMap />
+    @* ------interactive everywhere, so the whole game shares one connection and one PlayerSession *@
+    @* --ref https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes#apply-a-render-mode-to-the-entire-app *@
+    <HeadOutlet @rendermode="Mode" />
+</head>
+
+<body>
+    <Routes @rendermode="Mode" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    //---no prerendering, so pages can read the saved player from the browser as soon as they start
+    //--ref https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes#prerendering
+    private static readonly IComponentRenderMode Mode = new InteractiveServerRenderMode(prerender: false);
+}

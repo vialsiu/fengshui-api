@@ -13,9 +13,9 @@ public static class ConcernWeights
     private static readonly Dictionary<Concern, HashSet<string>> Doubled = new()
     {
         [Concern.Sleep] = [Coffin, BedSeesDoor, BedSolidWall, BedUnderWindow, MirrorFacesBed],
-        [Concern.Focus] = [DeskSeesDoor, DeskKnowledge, NoStuckCorners],
+        [Concern.Focus] = [DeskSeesDoor, NoStuckCorners],
         [Concern.Family] = [SofaSolidWall, SofaSeesDoor, DoorClear],
-        [Concern.Money] = [PlantWealth, QiReachesWindow, DoorClear]
+        [Concern.Money] = [QiReachesWindow, DoorClear, NoStuckCorners]
     };
 
     /// <summary>

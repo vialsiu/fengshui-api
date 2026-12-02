@@ -1,0 +1,12 @@
+@inherits LayoutComponentBase
+
+@* ----the same split as my chilldog sign-in: the painting on the left, the page on the right *@
+<div class="auth-page">
+    <div class="auth-split">
+        <SidePainting />
+
+        <section class="auth-right">
+            @Body
+        </section>
+    </div>
+</div>
