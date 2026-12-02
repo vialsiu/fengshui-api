@@ -105,8 +105,9 @@ a { color: var(--ink); }
 
 /*------the room page: the floor on the left, the selected piece and their furniture on the right */
 .room-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.room-client { margin: 0 0 4px; font-size: 13px; font-weight: 750; color: var(--ink-soft); }
-.room-body { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+.room-back { display: inline-block; margin: 0 0 4px; font-size: 13px; font-weight: 750; color: var(--ink-soft); text-decoration: none; }
+.room-back:hover { color: var(--ink); text-decoration: underline; }
+.room-body { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
 .board-wrap { display: flex; flex-direction: column; gap: 12px; padding: 5px; }
 /*---the walls are a shadow outside the floor, so the squares inside line up with the pieces exactly */
 .board { position: relative; display: grid; background: #fff; box-shadow: 0 0 0 5px var(--tile-dark); }
@@ -133,7 +134,9 @@ a { color: var(--ink); }
 .el-earth { background: #e4d3b0; }
 .el-metal { background: #d6d8da; }
 .el-water { background: #b9cbd8; }
-.side { flex: 1; min-width: 260px; max-width: 380px; display: flex; flex-direction: column; gap: 14px; }
+.side { flex: 1; min-width: 240px; max-width: 320px; display: flex; flex-direction: column; gap: 14px; }
+/*---sits under the drop, turn and put back buttons */
+.reset-btn { margin-top: 12px; width: 100%; }
 .side-tile h2 { margin: 0 0 12px; font-size: 15px; }
 .stock { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .stock-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); font-size: 13px; font-weight: 700; }
@@ -141,6 +144,20 @@ a { color: var(--ink); }
 .tile-dark .btn-ghost { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.18); color: #fff; }
 .tile-dark .btn-ghost:disabled { opacity: 0.35; }
 
+/*------harmony: the score, a bar and the broken rules */
+.harmony-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.harmony-head h2 { margin: 0; }
+.harmony-score { margin-top: 14px; display: flex; align-items: baseline; gap: 4px; }
+.harmony-number { font-size: 44px; font-weight: 900; line-height: 1; }
+.harmony-out-of { font-size: 14px; font-weight: 700; opacity: 0.7; }
+.harmony-bar { margin: 10px 0 14px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.harmony-bar span { display: block; height: 100%; background: #a4ad82; }
+.harmony-done { margin: 0; font-size: 13px; font-weight: 700; }
+.rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rules li { display: flex; flex-direction: column; gap: 3px; padding: 9px 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.4; }
+.rules strong { font-size: 13px; }
+.rules span { opacity: 0.78; }
+.error-light { color: #f2b8b0; }
 /*------sign in and create account, copied from my chilldog project so they look the same */
 .auth-page { min-height: 100vh; background: #ffffff; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 .auth-split { display: grid; grid-template-columns: 20% 80%; min-height: 100vh; }
@@ -152,9 +169,12 @@ a { color: var(--ink); }
 .auth-lang { display: inline-flex; align-items: center; gap: 8px; color: rgba(31, 41, 55, .65); font-weight: 650; font-size: 13px; }
 .auth-lang select { border: 0; background: transparent; font-weight: 700; color: rgba(31, 41, 55, .70); outline: none; cursor: pointer; }
 .auth-top-actions { display: flex; align-items: center; gap: 10px; color: rgba(31, 41, 55, .65); font-size: 13px; font-weight: 650; }
-.auth-top-actions .btn { border-radius: 999px; padding: 10px 14px; min-height: 0; font-family: inherit; font-weight: 850; }
+.auth-top-actions .btn { border-radius: 6px; padding: 10px 14px; min-height: 0; font-family: inherit; font-weight: 850; }
 .btn-ghost { background: rgba(255, 255, 255, .82); color: rgba(31, 41, 55, .78); }
-.btn-pill { border-radius: 999px; padding: 10px 14px; min-height: 0; }
+/*---the green buttons use the header's leaf green */
+.btn-green { background: var(--header); border-color: rgba(0, 0, 0, 0.08); color: #fff; }
+.btn-green:hover { background: #6a6c51; }
+.btn-green:disabled { opacity: 0.35; }
 .auth-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px 0; }
 .auth-card { width: min(440px, 92%); min-height: 600px; background: rgba(255, 255, 255, .96); border: 1px solid rgba(31, 41, 55, .12); border-radius: 8px; box-shadow: none; padding: 40px 30px 34px; display: flex; flex-direction: column; justify-content: center; }
 .auth-card-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; margin-bottom: 26px; }
@@ -167,17 +187,17 @@ a { color: var(--ink); }
 .auth-field input:focus { border-color: rgba(107, 87, 75, .55); box-shadow: 0 0 0 4px rgba(107, 87, 75, .12); }
 .auth-check { display: flex; align-items: flex-start; gap: 10px; color: rgba(31, 41, 55, .62); font-size: 12.5px; line-height: 1.35; margin-top: 4px; }
 .auth-check input { margin-top: 2px; }
-.auth-primary { width: 100%; border: 0; border-radius: 999px; padding: 14px 16px; font-weight: 900; color: #fff; background: rgba(31, 41, 55, .26); cursor: pointer; }
+.auth-primary { width: 100%; border: 0; border-radius: 6px; padding: 14px 16px; font-weight: 900; color: #fff; background: rgba(31, 41, 55, .26); cursor: pointer; }
 .auth-primary.is-enabled { background: var(--mauve); }
 .auth-primary:disabled { cursor: not-allowed; opacity: .9; }
 .auth-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; color: rgba(31, 41, 55, .45); font-weight: 750; font-size: 12px; }
 .auth-divider::before, .auth-divider::after { content: ""; height: 1px; background: rgba(31, 41, 55, .12); flex: 1; }
-.auth-provider { width: 100%; border-radius: 999px; border: 1px solid rgba(31, 41, 55, .18); background: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 850; cursor: pointer; text-decoration: none; color: rgba(31, 41, 55, .85); }
+.auth-provider { width: 100%; border-radius: 6px; border: 1px solid rgba(31, 41, 55, .18); background: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 850; cursor: pointer; text-decoration: none; color: rgba(31, 41, 55, .85); }
 .auth-provider:hover { background: rgba(237, 235, 233, .55); border-color: rgba(31, 41, 55, .22); text-decoration: none; }
 .auth-error { color: #b91c1c; margin: 8px 0 0; font-weight: 750; font-size: 13px; }
 .pw-wrap { position: relative; display: flex; align-items: center; }
 .pw-wrap input { padding-right: 86px; }
-.pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: rgba(31, 41, 55, .62); font-weight: 850; cursor: pointer; padding: 6px 8px; border-radius: 999px; }
+.pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: rgba(31, 41, 55, .62); font-weight: 850; cursor: pointer; padding: 6px 8px; border-radius: 6px; }
 .pw-toggle:hover { background: rgba(237, 235, 233, .75); color: rgba(31, 41, 55, .78); }
 
 @media (max-width: 720px) {

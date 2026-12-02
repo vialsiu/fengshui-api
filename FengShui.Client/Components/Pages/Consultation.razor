@@ -17,10 +17,9 @@ else
 {
     <div class="room-head">
         <div>
-            <p class="room-client">@request.ClientName</p>
+            <a class="room-back" href="requests">← Back to requests</a>
             <h1 class="page-title">@room.Name</h1>
         </div>
-        <a class="btn btn-ghost btn-pill" href="requests">Back to requests</a>
     </div>
 
     @* ------letting go of the mouse anywhere on the page finishes a drag, even outside the room *@
@@ -62,13 +61,56 @@ else
                 @if (selected != null)
                 {
                     <div class="row">
-                        <button class="btn btn-solid" type="button" @onclick="Deselect">Drop</button>
-                        <button class="btn btn-solid" type="button" @onclick="RotateSelected">Turn</button>
-                        <button class="btn btn-solid" type="button" @onclick="RemoveSelected">Put back</button>
+                        <button class="btn btn-green" type="button" @onclick="Deselect">Drop</button>
+                        <button class="btn btn-green" type="button" @onclick="RotateSelected">Turn</button>
+                        <button class="btn btn-green" type="button" @onclick="RemoveSelected">Put back</button>
                     </div>
                 }
+                @* ---always there, even with nothing selected *@
+                <button class="btn btn-solid reset-btn" type="button" @onclick="ResetRoom">Put it back how they had it</button>
             </div>
 
+            @* ------the rules engine lives in the api, the page just sends the room and shows what comes back *@
+            <div class="tile tile-dark side-tile">
+                <div class="harmony-head">
+                    <h2>Harmony</h2>
+                    <button class="btn btn-solid" type="button" disabled="@checking" @onclick="CheckAsync">
+                        @(checking ? "Checking…" : "Check harmony")
+                    </button>
+                </div>
+
+                @if (checkError != null)
+                {
+                    <p class="error error-light">@checkError</p>
+                }
+                else if (result != null)
+                {
+                    <div class="harmony-score">
+                        <span class="harmony-number">@result.Harmony</span><span class="harmony-out-of">/100</span>
+                    </div>
+                    <div class="harmony-bar"><span style="width: @(result.Harmony)%;"></span></div>
+
+                    @if (result.Broken.Count == 0)
+                    {
+                        <p class="harmony-done">Every rule is kept. The room is in harmony.</p>
+                    }
+                    else
+                    {
+                        <ul class="rules">
+                            @foreach (var rule in result.Broken)
+                            {
+                                <li>
+                                    <strong>@rule.Title</strong>
+                                    <span>@rule.Why</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+            </div>
+        </aside>
+
+        <aside class="side">
             <div class="tile tile-dark side-tile">
                 <h2>Their furniture</h2>
                 <ul class="stock">
@@ -78,7 +120,7 @@ else
                         <li class="stock-row">
                             <span>@editor.TypeOf(code).Name</span>
                             <span class="stock-count">@left of @editor.Owned(code) left</span>
-                            <button class="btn btn-ghost" type="button" disabled="@(left == 0)" @onclick="() => Place(code)">Place</button>
+                            <button class="btn btn-green" type="button" disabled="@(left == 0)" @onclick="() => Place(code)">Place</button>
                         </li>
                     }
                 </ul>
@@ -87,8 +129,6 @@ else
                     <p class="error">@placeError</p>
                 }
             </div>
-
-            <button class="btn btn-ghost btn-pill" type="button" @onclick="ResetRoom">Put it back how they had it</button>
         </aside>
     </div>
 }
@@ -115,6 +155,11 @@ else
     private int grabCol;
     private int grabRow;
     private string? placeError;
+
+    //------the last check, cleared whenever the room changes so an old score is never shown for a new layout
+    private CheckResult? result;
+    private string? checkError;
+    private bool checking;
 
     protected override async Task OnInitializedAsync()
     {
@@ -169,7 +214,40 @@ else
     private void DragOver(int col, int row)
     {
         if (dragging && editor != null && selected != null)
+        {
             editor.MoveTo(selected, col - grabCol, row - grabRow);
+            RoomChanged();
+        }
+    }
+
+    //---sends the room to the api's rules engine, overlaps and other problems come back as readable errors
+    private async Task CheckAsync()
+    {
+        if (editor == null || room == null)
+            return;
+
+        checking = true;
+        checkError = null;
+        try
+        {
+            result = await Api.CheckAsync(room.Id, RequestId, editor.Pieces);
+        }
+        catch (ApiException ex)
+        {
+            result = null;
+            checkError = ex.Message;
+        }
+        finally
+        {
+            checking = false;
+        }
+    }
+
+    //------any move makes the last score out of date
+    private void RoomChanged()
+    {
+        result = null;
+        checkError = null;
     }
 
     private void StopDragging() => dragging = false;
@@ -196,19 +274,26 @@ else
 
         selected = piece;
         placeError = null;
+        RoomChanged();
     }
 
     //------a square was clicked or a piece was dropped on it: the selected piece moves there
     private void SquareClicked(int col, int row)
     {
         if (editor != null && selected != null)
+        {
             editor.MoveTo(selected, col, row);
+            RoomChanged();
+        }
     }
 
     private void RotateSelected()
     {
         if (editor != null && selected != null)
+        {
             editor.Rotate(selected);
+            RoomChanged();
+        }
     }
 
     private void RemoveSelected()
@@ -217,6 +302,7 @@ else
         {
             editor.Remove(selected);
             selected = null;
+            RoomChanged();
         }
     }
 
@@ -225,6 +311,7 @@ else
         editor?.Reset();
         selected = null;
         placeError = null;
+        RoomChanged();
     }
 
     private int Px(int squares) => squares * Cell;

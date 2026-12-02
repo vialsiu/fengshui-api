@@ -18,7 +18,7 @@
         @if (Session.IsSignedIn)
         {
             <span class="hello">Hello, @Session.Name</span>
-            <button class="btn btn-ghost btn-pill" type="button" @onclick="SignOut">Sign out</button>
+            <button class="btn btn-ghost" type="button" @onclick="SignOut">Sign out</button>
         }
     </div>
 </header>
