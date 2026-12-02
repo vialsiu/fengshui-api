@@ -6,6 +6,10 @@ There are three projects in the solution. `FengShui.Api` is the Web API (.NET 10
 
 You can play it at https://fengshui-game.politehill-a2d111a6.norwayeast.azurecontainerapps.io and the API docs are at https://fengshui-api.politehill-a2d111a6.norwayeast.azurecontainerapps.io/scalar/v1
 
+![](docs/screenshots/login.png)
+![](docs/screenshots/requests.png)
+![](docs/screenshots/bedroom.png)
+
 The API has full CRUD for players, clients, rooms, furniture types, rules, requests and layouts. Players sign up with an email and password (hashed with ASP.NET Core's `PasswordHasher`) and every login gives them a fresh API key, which goes in the `X-Api-Key` header. There's an admin role too, for changing the game's data.
 
 Everything is stored in SQLite through EF Core, in 9 tables (one client has many requests, one request has many furniture items, one layout has many placements and so on). Controllers only ever see repository interfaces, and they send back DTOs instead of the stored models, so things like API keys never leak out.
