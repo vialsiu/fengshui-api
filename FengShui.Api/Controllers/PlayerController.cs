@@ -1,50 +1,92 @@
-﻿//----players sign up here and get their api key
+﻿//----players sign up and log in here, both hand back an api key
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using FengShui.Api.Auth;
 using FengShui.Api.DTOs;
 using FengShui.Api.Mapping;
 using FengShui.Api.Models;
 using FengShui.Api.Repositories;
+using FengShui.Api.Validation;
 
 namespace FengShui.Api.Controllers
 {
     /// <summary>
-    /// signing up and your own player details
+    /// signing up, logging in and your own player details
     /// </summary>
     /// <param name="players">where players are stored</param>
+    /// <param name="hasher">hashes and checks passwords</param>
     [Route("api/[controller]")]
     [ApiController]
-    public class PlayerController(IPlayerRepository players) : ControllerBase
+    public class PlayerController(IPlayerRepository players, IPasswordHasher<Player> hasher) : ControllerBase
     {
-        //------names longer than this would break the layout of the game's header
-        private const int MaxNameLength = 40;
-
         /// <summary>
         /// sign up as a new player and get an api key back
         /// </summary>
-        /// <param name="player">the name you go by</param>
+        /// <param name="player">your name, email and password</param>
         /// <returns>the new player with their api key</returns>
-        /// <response code="201">player made, the api key is only shown this once</response>
-        /// <response code="400">the name is empty or too long</response>
+        /// <response code="201">player made, the api key comes back with it</response>
+        /// <response code="400">the name, email or password isn't valid</response>
+        /// <response code="409">that email already has an account</response>
         [HttpPost]
         [AllowAnonymous]
         public async Task<ActionResult<PlayerDTO>> PostPlayer(PlayerCreateDTO player)
         {
-            var name = player.Name?.Trim();
-            if (string.IsNullOrEmpty(name))
-                return BadRequest("the name can't be empty");
-            if (name.Length > MaxNameLength)
-                return BadRequest($"the name can be at most {MaxNameLength} characters");
+            var error = PlayerValidator.Validate(player);
+            if (error != null)
+                return BadRequest(error);
 
-            var saved = await players.AddAsync(new Player
+            //---emails are stored lowercase so Sofia@x.ie and sofia@x.ie are the same account
+            var email = player.Email!.Trim().ToLowerInvariant();
+            if (await players.GetByEmailAsync(email) != null)
+                return Conflict("that email is already registered");
+
+            var made = new Player
             {
-                Name = name,
+                Name = player.Name!.Trim(),
+                Email = email,
                 ApiKey = ApiKeyGenerator.NewKey()
-            });
+            };
+            //------the hasher salts and hashes the password, only the hash is saved
+            //--ref https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.passwordhasher-1
+            made.PasswordHash = hasher.HashPassword(made, player.Password!);
 
-            //---the only time the key is ever sent back
+            var saved = await players.AddAsync(made);
             return CreatedAtAction(nameof(GetPlayer), new { id = saved.Id }, saved.ToDto(withKey: true));
+        }
+
+        /// <summary>
+        /// log in with your email and password and get a fresh api key
+        /// </summary>
+        /// <param name="login">your email and password</param>
+        /// <returns>you, with a new api key</returns>
+        /// <response code="200">logged in, the old key stops working</response>
+        /// <response code="401">wrong email or password</response>
+        [HttpPost("login")]
+        [AllowAnonymous]
+        public async Task<ActionResult<PlayerDTO>> Login(PlayerLoginDTO login)
+        {
+            //--------the same message for a wrong email and a wrong password, so nobody can find out which emails exist
+            const string wrong = "wrong email or password";
+
+            if (string.IsNullOrWhiteSpace(login.Email) || string.IsNullOrEmpty(login.Password))
+                return Unauthorized(wrong);
+
+            var player = await players.GetByEmailAsync(login.Email.Trim().ToLowerInvariant());
+            if (player?.PasswordHash == null)
+                return Unauthorized(wrong);
+
+            var result = hasher.VerifyHashedPassword(player, player.PasswordHash, login.Password);
+            if (result == PasswordVerificationResult.Failed)
+                return Unauthorized(wrong);
+
+            //---a new key on every login, so an old key someone copied stops working
+            player.ApiKey = ApiKeyGenerator.NewKey();
+            if (result == PasswordVerificationResult.SuccessRehashNeeded)
+                player.PasswordHash = hasher.HashPassword(player, login.Password);
+            await players.UpdateAsync(player);
+
+            return player.ToDto(withKey: true);
         }
 
         /// <summary>

@@ -8,4 +8,8 @@ public class PlayerCreateDTO
 {
     /// <summary>the name they go by</summary>
     public string? Name { get; set; }
+    /// <summary>the email they'll log in with</summary>
+    public string? Email { get; set; }
+    /// <summary>their password, only ever stored hashed</summary>
+    public string? Password { get; set; }
 }

@@ -10,6 +10,8 @@ public class PlayerDTO
     public int Id { get; set; }
     /// <summary>the name they go by</summary>
     public string? Name { get; set; }
-    /// <summary>only shown once right after signing up, goes in the X-Api-Key header</summary>
+    /// <summary>their email</summary>
+    public string? Email { get; set; }
+    /// <summary>only sent right after signing up or logging in, goes in the X-Api-Key header</summary>
     public string? ApiKey { get; set; }
 }
