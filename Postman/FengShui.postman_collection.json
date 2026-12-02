@@ -515,6 +515,343 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "3 game",
+      "item": [
+        {
+          "name": "List requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"requests come back\", () => pm.response.to.have.status(200));",
+                  "const maya = pm.response.json().find(r => r.id === 1);",
+                  "pm.test(\"maya's request is there\", () => pm.expect(maya.clientName).to.eql(\"Maya Lennon\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "request"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Maya's starting layout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"start layout is found\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"her room has 4 pieces in it\", () => pm.expect(pm.response.json().placements).to.have.lengthOf(4));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/request/1/layouts/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "request",
+                "1",
+                "layouts",
+                "start"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check the starting layout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const result = pm.response.json();",
+                  "//----the same 33 the unit tests expect",
+                  "pm.test(\"the messy room scores 33\", () => pm.expect(result.harmony).to.eql(33));",
+                  "pm.test(\"some rules are broken\", () => pm.expect(result.broken).to.not.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/layout/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "layout",
+                "check"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 1,\n  \"requestId\": 1,\n  \"placements\": [\n    { \"furniture\": \"bed\", \"col\": 4, \"row\": 1, \"rotation\": 0 },\n    { \"furniture\": \"nightstand\", \"col\": 2, \"row\": 1, \"rotation\": 0 },\n    { \"furniture\": \"nightstand\", \"col\": 10, \"row\": 1, \"rotation\": 0 },\n    { \"furniture\": \"mirror\", \"col\": 6, \"row\": 16, \"rotation\": 0 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Qi flow in the starting layout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"qi flow is traced\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"the bed blocks the window\", () => pm.expect(pm.response.json().reachesWindow).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/layout/qiflow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "layout",
+                "qiflow"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 1,\n  \"requestId\": 1,\n  \"placements\": [\n    { \"furniture\": \"bed\", \"col\": 4, \"row\": 1, \"rotation\": 0 },\n    { \"furniture\": \"nightstand\", \"col\": 2, \"row\": 1, \"rotation\": 0 },\n    { \"furniture\": \"nightstand\", \"col\": 10, \"row\": 1, \"rotation\": 0 },\n    { \"furniture\": \"mirror\", \"col\": 6, \"row\": 16, \"rotation\": 0 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Two pieces on the same squares",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"overlapping furniture is rejected\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/layout/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "layout",
+                "check"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 1,\n  \"requestId\": 1,\n  \"placements\": [\n    { \"furniture\": \"bed\", \"col\": 7, \"row\": 4, \"rotation\": 90 },\n    { \"furniture\": \"nightstand\", \"col\": 7, \"row\": 4, \"rotation\": 0 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check the fixed layout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const result = pm.response.json();",
+                  "pm.test(\"the fixed room scores 100\", () => pm.expect(result.harmony).to.eql(100));",
+                  "pm.test(\"nothing is broken\", () => pm.expect(result.broken).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/layout/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "layout",
+                "check"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 1,\n  \"requestId\": 1,\n  \"placements\": [\n    { \"furniture\": \"bed\", \"col\": 7, \"row\": 4, \"rotation\": 90 },\n    { \"furniture\": \"nightstand\", \"col\": 13, \"row\": 2, \"rotation\": 0 },\n    { \"furniture\": \"nightstand\", \"col\": 13, \"row\": 10, \"rotation\": 0 },\n    { \"furniture\": \"wardrobe\", \"col\": 10, \"row\": 15, \"rotation\": 0 },\n    { \"furniture\": \"dresser\", \"col\": 1, \"row\": 7, \"rotation\": 90 },\n    { \"furniture\": \"plant\", \"col\": 1, \"row\": 1, \"rotation\": 0 },\n    { \"furniture\": \"mirror\", \"col\": 1, \"row\": 12, \"rotation\": 90 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save the fixed layout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"layout is saved\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"layoutId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/layout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "layout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maya's bedroom fixed\",\n  \"roomId\": 1,\n  \"requestId\": 1,\n  \"placements\": [\n    { \"furniture\": \"bed\", \"col\": 7, \"row\": 4, \"rotation\": 90 },\n    { \"furniture\": \"nightstand\", \"col\": 13, \"row\": 2, \"rotation\": 0 },\n    { \"furniture\": \"nightstand\", \"col\": 13, \"row\": 10, \"rotation\": 0 },\n    { \"furniture\": \"wardrobe\", \"col\": 10, \"row\": 15, \"rotation\": 0 },\n    { \"furniture\": \"dresser\", \"col\": 1, \"row\": 7, \"rotation\": 90 },\n    { \"furniture\": \"plant\", \"col\": 1, \"row\": 1, \"rotation\": 0 },\n    { \"furniture\": \"mirror\", \"col\": 1, \"row\": 12, \"rotation\": 90 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "The consultation report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const report = pm.response.json();",
+                  "//-------before and after, the whole point of the game",
+                  "pm.test(\"it started at 33\", () => pm.expect(report.startHarmony).to.eql(33));",
+                  "pm.test(\"it's now 100\", () => pm.expect(report.harmony).to.eql(100));",
+                  "pm.test(\"6 rules got fixed\", () => pm.expect(report.fixed).to.have.lengthOf(6));",
+                  "pm.test(\"nothing is still broken\", () => pm.expect(report.stillBroken).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/layout/{{layoutId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "layout",
+                "{{layoutId}}",
+                "report"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete the saved layout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//---tidies up so the collection can be run again and again",
+                  "pm.test(\"layout is deleted\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/layout/{{layoutId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "layout",
+                "{{layoutId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "auth": {
