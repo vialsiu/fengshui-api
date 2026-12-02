@@ -4,16 +4,12 @@
 
 @* ------the header goes right across the top, then the same painting split as the sign-in pages *@
 <header class="app-topbar">
-    <a class="brand" href="">
+    <a class="brand" href="requests">
         <img class="brand-mark" src="images/lotus.png" alt="" />
         <span class="brand-name">FENGSHUI</span>
     </a>
 
-    <nav class="nav" aria-label="main">
-        <NavLink class="navlink" href="requests">Requests</NavLink>
-    </nav>
-
-    @* ---shows who's playing, the div stays even when empty so the nav stays in the middle *@
+    @* ---shows who's playing *@
     <div class="topbar-right">
         @if (Session.IsSignedIn)
         {
