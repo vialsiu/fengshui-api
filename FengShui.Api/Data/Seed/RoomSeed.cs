@@ -22,7 +22,7 @@ public static class RoomSeed
             DoorWall = Wall.Left, DoorFrom = 11, DoorTo = 15,
             WindowWall = Wall.Right, WindowFrom = 4, WindowTo = 10,
             NorthWall = Wall.Right },
-        new Room { Id = 3, Name = "The Okafor living room", Kind = RoomKind.Living, Cols = 20, Rows = 18,
+        new Room { Id = 3, Name = "The Byrne living room", Kind = RoomKind.Living, Cols = 20, Rows = 18,
             DoorWall = Wall.Bottom, DoorFrom = 15, DoorTo = 19,
             WindowWall = Wall.Top, WindowFrom = 4, WindowTo = 12,
             NorthWall = Wall.Left },
