@@ -2,31 +2,34 @@
 @inject PlayerSession Session
 @inject NavigationManager Nav
 
-<header class="topbar">
-    <div class="topbar-inner">
-        <a class="brand" href="">
-            <img class="brand-mark" src="images/lotus.png" alt="" />
-            <span class="brand-name">FENGSHUI</span>
-        </a>
+@* ------the header goes right across the top, then the same painting split as the sign-in pages *@
+<header class="app-topbar">
+    <a class="brand" href="">
+        <img class="brand-mark" src="images/lotus.png" alt="" />
+        <span class="brand-name">FENGSHUI</span>
+    </a>
 
-        <nav class="nav" aria-label="main">
-            <NavLink class="navlink" href="requests">Requests</NavLink>
-        </nav>
+    <nav class="nav" aria-label="main">
+        <NavLink class="navlink" href="requests">Requests</NavLink>
+    </nav>
 
-        @* ---shows who's playing, the div stays even when empty so the nav stays in the middle *@
-        <div class="topbar-right">
-            @if (Session.IsSignedIn)
-            {
-                <span class="hello">Hello, @Session.Name</span>
-                <button class="btn" type="button" @onclick="SignOut">Sign out</button>
-            }
-        </div>
+    @* ---shows who's playing, the div stays even when empty so the nav stays in the middle *@
+    <div class="topbar-right">
+        @if (Session.IsSignedIn)
+        {
+            <span class="hello">Hello, @Session.Name</span>
+            <button class="btn btn-ghost btn-pill" type="button" @onclick="SignOut">Sign out</button>
+        }
     </div>
 </header>
 
-<main class="page">
-    @Body
-</main>
+<div class="app-split">
+    <SidePainting />
+
+    <main class="app-main">
+        @Body
+    </main>
+</div>
 
 @code {
     //------the header shows the name, so it waits for the saved player too
