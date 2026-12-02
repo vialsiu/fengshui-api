@@ -45,7 +45,7 @@ namespace FengShui.Api.Migrations
                         {
                             Id = 2,
                             Age = 41,
-                            Name = "Ruth Okafor"
+                            Name = "Laura Byrne"
                         },
                         new
                         {
@@ -525,7 +525,7 @@ namespace FengShui.Api.Migrations
                         {
                             Id = 3,
                             Kind = "Start",
-                            Name = "The Okafor living room as it is",
+                            Name = "The Byrne living room as it is",
                             RequestId = 3,
                             RoomId = 3,
                             UpdatedAt = new DateTime(2026, 11, 23, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -1007,7 +1007,7 @@ namespace FengShui.Api.Migrations
                             DoorTo = 19,
                             DoorWall = "Bottom",
                             Kind = "Living",
-                            Name = "The Okafor living room",
+                            Name = "The Byrne living room",
                             NorthWall = "Left",
                             Rows = 18,
                             WindowFrom = 4,
