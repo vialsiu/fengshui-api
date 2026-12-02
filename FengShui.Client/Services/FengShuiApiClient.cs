@@ -1,0 +1,121 @@
+using System.Net;
+using System.Net.Http.Json;
+using FengShui.Client.Models;
+
+namespace FengShui.Client.Services;
+
+/// <summary>
+/// every call the game makes to the fengshui api, pages never touch http themselves
+/// </summary>
+public class FengShuiApiClient(HttpClient http, PlayerSession session)
+{
+    //------the header the api's ApiKeyAuthenticationHandler reads
+    private const string ApiKeyHeader = "X-Api-Key";
+
+    /// <summary>
+    /// signs up a new player, the only call that doesn't need a key, and the only time the key comes back
+    /// </summary>
+    public Task<Player> SignUpAsync(string name) =>
+        SendAsync<Player>(HttpMethod.Post, "api/player", new { name }, withKey: false);
+
+    /// <summary>
+    /// every client request with its inventory
+    /// </summary>
+    public Task<List<ClientRequest>> GetRequestsAsync() =>
+        SendAsync<List<ClientRequest>>(HttpMethod.Get, "api/request");
+
+    /// <summary>
+    /// one client request
+    /// </summary>
+    public Task<ClientRequest> GetRequestAsync(int id) =>
+        SendAsync<ClientRequest>(HttpMethod.Get, $"api/request/{id}");
+
+    /// <summary>
+    /// how the room looked when the client asked for help
+    /// </summary>
+    public Task<Layout> GetStartLayoutAsync(int requestId) =>
+        SendAsync<Layout>(HttpMethod.Get, $"api/request/{requestId}/layouts/start");
+
+    /// <summary>
+    /// a room's size, door and window
+    /// </summary>
+    public Task<Room> GetRoomAsync(int id) =>
+        SendAsync<Room>(HttpMethod.Get, $"api/room/{id}");
+
+    /// <summary>
+    /// every kind of furniture with its size
+    /// </summary>
+    public Task<List<FurnitureType>> GetFurnitureTypesAsync() =>
+        SendAsync<List<FurnitureType>>(HttpMethod.Get, "api/furnituretype");
+
+    /// <summary>
+    /// scores a layout without saving it
+    /// </summary>
+    public Task<CheckResult> CheckAsync(int roomId, int? requestId, List<Placement> placements) =>
+        SendAsync<CheckResult>(HttpMethod.Post, "api/layout/check", new { roomId, requestId, placements });
+
+    /// <summary>
+    /// saves a layout so it can be reported on
+    /// </summary>
+    public Task<Layout> SaveLayoutAsync(string name, int roomId, int? requestId, List<Placement> placements) =>
+        SendAsync<Layout>(HttpMethod.Post, "api/layout", new { name, roomId, requestId, placements });
+
+    /// <summary>
+    /// the before and after report for a saved layout
+    /// </summary>
+    public Task<Report> GetReportAsync(int layoutId) =>
+        SendAsync<Report>(HttpMethod.Get, $"api/layout/{layoutId}/report");
+
+    //---one place that builds the request, adds the key, sends it and turns failures into ApiExceptions (DRY)
+    private async Task<T> SendAsync<T>(HttpMethod method, string url, object? body = null, bool withKey = true)
+    {
+        using var request = new HttpRequestMessage(method, url);
+
+        if (withKey)
+        {
+            if (session.ApiKey == null)
+                throw new ApiException(HttpStatusCode.Unauthorized, "Sign up first so the API knows who you are.");
+            request.Headers.Add(ApiKeyHeader, session.ApiKey);
+        }
+
+        //-----JsonContent writes camelCase json, the same as the api reads
+        //--ref https://learn.microsoft.com/en-us/dotnet/api/system.net.http.json.jsoncontent
+        if (body != null)
+            request.Content = JsonContent.Create(body);
+
+        HttpResponseMessage response;
+        try
+        {
+            response = await http.SendAsync(request);
+        }
+        catch (HttpRequestException)
+        {
+            throw new ApiException(HttpStatusCode.ServiceUnavailable, "Can't reach the FengShui API. Is it running?");
+        }
+
+        using (response)
+        {
+            if (!response.IsSuccessStatusCode)
+                throw new ApiException(response.StatusCode, await ReadErrorAsync(response));
+
+            var result = await response.Content.ReadFromJsonAsync<T>();
+            return result ?? throw new ApiException(response.StatusCode, "The API sent back an empty answer.");
+        }
+    }
+
+    //--------the api sends short plain-text reasons for 400s, everything else gets a friendly line
+    private static async Task<string> ReadErrorAsync(HttpResponseMessage response)
+    {
+        var text = (await response.Content.ReadAsStringAsync()).Trim();
+
+        return response.StatusCode switch
+        {
+            HttpStatusCode.Unauthorized => "Your player key wasn't accepted. Sign up again.",
+            HttpStatusCode.Forbidden => "You're not allowed to do that.",
+            HttpStatusCode.NotFound => text.Length > 0 && !text.StartsWith('{') ? text : "That doesn't exist any more.",
+            HttpStatusCode.BadRequest when text.Length > 0 && !text.StartsWith('{') => text,
+            HttpStatusCode.BadRequest => "Something in that wasn't valid.",
+            _ => $"The API had a problem ({(int)response.StatusCode})."
+        };
+    }
+}
