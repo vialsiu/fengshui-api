@@ -157,6 +157,13 @@ a { color: var(--ink); }
 .rules strong { font-size: 13px; }
 .rules span { opacity: 0.78; }
 .error-light { color: #f2b8b0; }
+/*------finish button and the report page */
+.finish-btn { margin-top: 14px; width: 100%; }
+.report { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+.report-scores { display: flex; align-items: center; gap: 28px; }
+.report-label { margin: 0 0 6px; font-size: 12px; font-weight: 700; opacity: 0.75; }
+.report-arrow { font-size: 28px; opacity: 0.6; }
+
 /*------sign in and create account, copied from my chilldog project so they look the same */
 .auth-page { min-height: 100vh; background: #ffffff; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 .auth-split { display: grid; grid-template-columns: 20% 80%; min-height: 100vh; }
