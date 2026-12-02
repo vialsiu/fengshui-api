@@ -1,0 +1,10 @@
+#---things the image doesn't need, keeps the build small and keeps the local database out
+**/bin
+**/obj
+**/*.db
+**/*.db-shm
+**/*.db-wal
+.git
+.idea
+FengShui.UnitTests
+Postman
